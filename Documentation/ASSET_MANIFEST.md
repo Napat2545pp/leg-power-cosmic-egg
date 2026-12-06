@@ -6,7 +6,28 @@ What still has to be made is in `ASSET_REQUIREMENTS.md`.
 Quality: **grey-box** (placeholder geometry), **first pass** (made once, below the bar), **approved** (owner accepted). Nothing is approved yet.
 All 3D content lives only in the unsaved Studio place (BUG-002), not in git.
 
-## Published Roblox assets (owner's account, created by the Studio mesh generator)
+## Dumbbells V2 (added 2026-12-06) — status vocabulary of `DESIGN_STANDARD.md` §1
+
+Source for all rows: `tools/builders/build_dumbbells_v2.luau` (Roblox Parts, decision D-016). **Asset ID: none** — nothing was published or uploaded. Plan and contract: `DUMBBELLS_V2.md`. Captures: `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06/`.
+Instance path prefix: `ReplicatedStorage.Assets.Equipment.Dumbbells_v2.` — display copies (scale 1.4) and grey silhouette copies are in `Workspace.Showcase_v2`.
+
+| # | Asset Name | Asset ID | Roblox Instance Path | Source | Quality Status | Animation | VFX | Known Issues | Test Result (Studio, 2026-12-06) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Basic Iron | none | `…Dumbbells_v2.BasicIron` | builder, 52 parts | PROTOTYPE | display spin/float only | none (by design) | dark; faceted up close | Seen near + far; grip + welds OK |
+| 2 | Heavy Steel | none | `…HeavySteel` | builder, 60 parts | PROTOTYPE | display only | none (by design) | — | Seen near + far; grip + welds OK |
+| 3 | Power Core | none | `…PowerCore` | builder, 60 parts | PROTOTYPE | core pulse | sparks, light | — | Seen near + far; grip + welds OK |
+| 4 | Neon Energy | none | `…NeonEnergy` | builder, 96 parts | PROTOTYPE | chase pulse on rings | light | 68 pulsing parts — cost unmeasured | Pulse measured 0.28→0.41; grip + welds OK |
+| 5 | Crystal | none | `…Crystal` | builder, 86 parts | PROTOTYPE | heart pulse | sparkles, light | weakest silhouette (BUG-015) | Seen near + far; grip + welds OK |
+| 6 | Flame | none | `…Flame` | builder, 52 parts | PROTOTYPE | flame flicker | fire, embers, light | flames are stepped blocks | Seen near + far; grip + welds OK |
+| 7 | Frost | none | `…Frost` | builder, 106 parts | PROTOTYPE | gem pulse | snow, light | — | Seen near + far; grip + welds OK |
+| 8 | Toxic Core | none | `…ToxicCore` | builder, 62 parts | PROTOTYPE | liquid + pipe pulse | bubbles, light | inner head touches leg at scale 1.0 (BUG-016) | **Held by a character in Play** (scale 1.0), handle 0.15 stud from hand, no drift |
+| 9 | Galaxy | none | `…Galaxy` | builder, 86 parts | PROTOTYPE | spinning ring, 2 orbiting moons | star motes, light | ring is thin edge-on | Moon moved 0.704 stud / 0.4 s; grip + welds OK |
+| 10 | Divine | none | `…Divine` | builder, 146 parts | PROTOTYPE | spinning halos, orb pulse | aura, light | widest (5.8 studs); wings near torso when held | **Held in Play** (scale 0.8): halo spinning, orb pulsing, 0 parts drifted |
+| — | Showcase v2 | none | `Workspace.Showcase_v2` | builder | PROTOTYPE | `LPDisplay` on 10 models | — | name-plate text renders late after a rebuild | 10/10 display models moving in Play |
+
+Applies to all ten: `Handle` PrimaryPart + `Grip` attachment present, 0 unwelded parts (checked by script in Play); no Output errors in two playtests (only the old BUG-004 warning). **Not tested:** performance (BUG-017), mobile, every tier individually in the hand (only tiers 8 and 10), any lift animation, UI-shop thumbnail rendering (ViewportFrame). **Not APPROVED** — owner review pending.
+
+## Published Roblox assets (owner's account, created by the Studio mesh generator) — v1, superseded for dumbbells, kept as backup
 
 | Asset | Asset ID | Used at | Quality | Issues |
 |---|---|---|---|---|

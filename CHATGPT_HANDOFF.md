@@ -13,7 +13,7 @@ One shared world per server, **max 5 players, 5 personal farms**; each farm has 
 
 ## 2. Current phase
 
-Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Next is Phase 2 (Farm World). Current activity: collaboration setup (`CURRENT_TASK.md`).
+Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Phase 2 (Farm World) is paused by the owner. Current activity (2026-12-06): real asset production, starting with Dumbbells V2 — built as a PROTOTYPE and waiting for the owner's review (`CURRENT_TASK.md`, and "Latest" in §9).
 
 ## 3. Architecture in short
 
@@ -65,8 +65,8 @@ No script errors in the output.
 - Designed UI. A Figma file exists (https://www.figma.com/design/SuQdvosdeBBrRw0V9tQ7E8) with a design system page and a Training Shop window; nothing from it is implemented in Luau.
 - Farm art: farms are grey-box Parts. Hub art (`Workspace.World.MainSpawn`) predates the 5-farm layout and is below the owner's quality bar.
 - Dumbbells: 10 first-pass generated meshes (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`), two off-concept, no VFX/animation/system.
-- Docs requested by the brief and not written: ART_DIRECTION, ASSET_MANIFEST, UI_DESIGN_SYSTEM, ANIMATION_MANIFEST, VFX_MANIFEST, WORLD_DESIGN, SECURITY_CHECKLIST.
-- Git: local repository with one commit on `main` and a `develop` branch at the same commit. Both are pushed to `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`) at `fcb5f4e`. No `feature/*` branches yet.
+- Docs requested by the brief and not written: SECURITY_CHECKLIST only (the other six now exist in `Documentation/`).
+- Git (verified 2026-12-06 with `git ls-remote origin`): `main` and `develop` at `fcb5f4e`; `feature/reference-study` at `b400b82`; all three on `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`). `feature/farm-world` (`a06ebf0`) exists only as a local branch name; its commit is inside `feature/reference-study`.
 
 ## 7. Untested — please review these with extra care
 
@@ -96,13 +96,21 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 - `REFERENCE_ANALYSIS.md` §3: what the stills show (world, loop, UI system), what we adopt as principles, what we will not copy, policy flags. §3.0 lists what could **not** be observed (layout, spawn, NPCs, all motion).
 - Direction documents for review: `Documentation/MAP_VISUAL_DIRECTION.md`, `MODEL_ART_DIRECTION.md`, `ANIMATION_DIRECTION.md`, `UI_DESIGN_PLAN.md`, `UI_ANIMATION_SPEC.md`, `FIGMA_WORKFLOW.md`, `ASSET_REQUIREMENTS.md`.
 - Reviewer attention: (a) the zone plan in MAP_VISUAL_DIRECTION §2 keeps the tested farm ring and model contract; (b) UI_DESIGN_PLAN §3 claims 20 windows with distinct body structures — challenge any that are too similar; (c) ASSET_REQUIREMENTS shows ~90 unique meshes before pets while the only working mesh route publishes each one to the owner's account (D-012).
-- Branch `feature/reference-study`, committed as `7f49189`, not pushed. No code, map or Figma change.
+- Branch `feature/reference-study`, committed as `7f49189`. No code, map or Figma change. (Originally written as "not pushed"; pushed later the same day.)
 
-### Later still on 2026-12-06 — manifest set (documents only, uncommitted)
+### Later still on 2026-12-06 — manifest set (documents only; committed as `b400b82`, pushed)
 - No new reference evidence. `REFERENCE_ANALYSIS.md` §3.0b now states, per requested topic, what is verified and what is **not verifiable** from stills (character animation, UI animation, NPCs, map overview, VFX in motion).
 - Added `Documentation/WORLD_DESIGN.md`, `ART_DIRECTION.md`, `ANIMATION_MANIFEST.md`, `VFX_MANIFEST.md`, `UI_DESIGN_SYSTEM.md`, `ASSET_MANIFEST.md`. Roles of all direction documents are listed in `CURRENT_TASK.md`.
 - Everything in the manifests is status "none" except what `ASSET_MANIFEST.md` lists as existing (13 generated meshes, grey-box farms, first-pass hub, a Figma draft).
 - Reviewer attention: `WORLD_DESIGN.md` §2 proposes worlds 2–8 as separate streamed areas in one place with jump-validated first arrival, and §5 lists what is unproven (one place vs. TeleportService, per-client lighting). `UI_DESIGN_SYSTEM.md` is a draft pending more owner references; no typeface is chosen.
+
+### Latest on 2026-12-06 — Dumbbells V2 prototype (uncommitted; reviewer cannot see it on GitHub until the owner approves a commit)
+- Status vocabulary changed to NOT STARTED / IN PROGRESS / PROTOTYPE / IMPLEMENTED / TESTED / APPROVED (`Documentation/DESIGN_STANDARD.md`).
+- New code: `tools/builders/build_dumbbells_v2.luau` (Edit-mode builder, creates only `Dumbbells_v2` and `Showcase_v2`), `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau` (cosmetic, tag-driven, no remotes). No server code, remote, or data shape changed.
+- Built in Studio: 10 dumbbells, 52–146 parts each, each with `Handle` + `Grip`; tiers and hero features in `Documentation/DUMBBELLS_V2.md` §4. v1 kept as backup.
+- Tests with real results (one player, Studio): all ten have grip and zero unwelded parts; Toxic Core (scale 1.0) and Divine (scale 0.8) held in `RightHand`, handle 0.150 stud from the hand; display motion 10/10; pulse and orbit measured; 16/16 emitters enabled; no script errors.
+- Honest gaps: performance not measured (Studio was throttled to exactly 300 ms/frame under MCP, with or without the assets — BUG-017); no phone test; no lift animation; Crystal is visibly the weakest (BUG-015); hold scale undecided (BUG-016); UI architecture (Phase 4) not started.
+- Reviewer attention: (a) is a Parts builder an acceptable interim route versus waiting for D-012, given 806 parts for the set? (b) `DisplayAnimator` runs one Heartbeat loop over every tagged instance and calls `IsDescendantOf` per instance per frame — fine at ~150 instances, should it be bucketed before pets arrive? (c) with StreamingEnabled a Model replicates before its parts (cause of BUG-018) — the same trap will apply to farms and pets.
 
 ## 10. Important decisions
 

@@ -2,7 +2,42 @@
 
 Last updated: 2026-12-06
 
-## Now: Reference study & visual direction — Phases A–C done, waiting at Phase D
+## Now: Finalize design & start real development — Dumbbells V2 built as PROTOTYPE, waiting for owner review
+
+Status words now follow `Documentation/DESIGN_STANDARD.md` §1 (NOT STARTED / IN PROGRESS / PROTOTYPE / IMPLEMENTED / TESTED / APPROVED).
+
+| Phase of the owner's request | State |
+|---|---|
+| 0 Check git, docs, Studio; fix conflicting status docs | Done. All 19 listed documents exist; stale "not pushed / uncommitted" lines corrected in place, history kept. |
+| 1 Design standard | `Documentation/DESIGN_STANDARD.md` written (rules, rarity identity, budgets, QC list). Items without reference evidence are marked as proposals. |
+| 2 Real assets — Dumbbells V2 | **PROTOTYPE**: 10 models in `ReplicatedStorage.Assets.Equipment.Dumbbells_v2`, showcase in `Workspace.Showcase_v2`. `Dumbbells_v1` untouched. |
+| 3 Animation / VFX prototypes | **PROTOTYPE, TESTED** for display spin/float, pulse, rotating sub-parts; 9 emitter types. No animation asset exists. |
+| 4 UI architecture | **NOT STARTED** this round (deliberately: one thing at a time; owner's further UI references still expected). |
+| 5 QC | Done for what could be checked; results in `ASSET_MANIFEST.md`. Performance and mobile **not** tested. |
+| 6 Docs | This file, PROGRESS, CHATGPT_HANDOFF, ASSET/ANIMATION/VFX manifests, BUG_REPORT (015–020), DECISIONS (D-016). |
+
+Changed files (all uncommitted on `feature/reference-study`; no commit or push without the owner's approval):
+- New: `Documentation/DESIGN_STANDARD.md`, `Documentation/DUMBBELLS_V2.md`, `tools/builders/build_dumbbells_v2.luau`, `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau`, `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06/` (8 PNG).
+- Edited: `CURRENT_TASK.md`, `PROGRESS.md`, `CHATGPT_HANDOFF.md`, `DECISIONS.md`, `BUG_REPORT.md`, `Documentation/ASSET_MANIFEST.md`, `ANIMATION_MANIFEST.md`, `VFX_MANIFEST.md`.
+- Studio (unsaved place): added `Dumbbells_v2`, `Showcase_v2`, client script `DisplayAnimator`. No existing instance, remote, data field or game system was changed.
+
+Waiting on the owner: look at `Workspace.Showcase_v2` in Studio and approve / reject per tier; decide hold scale (BUG-016); approval to commit; save the place (still PlaceId 0 — the new models exist only in the open Studio session).
+
+Next, in order: fix what the owner rejects → remaining QC (performance with a focused window, phone, all tiers in hand, shop thumbnail) → Eggs → Phase 4 UI architecture.
+
+---
+## Repository state (verified 2026-12-06 with `git status` and `git ls-remote origin`)
+
+| Branch | Commit | On GitHub |
+|---|---|---|
+| `main`, `develop` | `fcb5f4e` | yes |
+| `feature/reference-study` (current) | `b400b82` | yes, in sync |
+| `feature/farm-world` | `a06ebf0` | local branch name only; the commit itself is contained in `feature/reference-study` |
+
+Older entries below that say "not pushed" or "uncommitted" describe the moment they were written and are kept as history.
+
+---
+## History: Reference study & visual direction — Phases A–C done, waiting at Phase D
 
 Owner's phases: A study + collect images · B analyse · C direction documents · **D owner review + more UI references (we are here)** · E build plan in parts · F build after approval.
 
@@ -15,14 +50,14 @@ Done (documents only; no map, model, code or Figma change):
 
 Not possible from stills (needs owner video or captures): map overview, spawn, NPCs, all animation, VFX in motion, window transitions, mobile layout.
 
-Git: branch `feature/reference-study` (cut from `feature/farm-world` at `a06ebf0`). The above was committed as `7f49189` (reference images git-ignored). Nothing pushed since `fcb5f4e`.
+Git: branch `feature/reference-study` (cut from `feature/farm-world` at `a06ebf0`). The above was committed as `7f49189` (reference images git-ignored). ~~Nothing pushed since `fcb5f4e`.~~ **Corrected 2026-12-06:** pushed later the same day — see the status block at the top of this file.
 
-### Second pass, same day — manifest set (uncommitted)
+### Second pass, same day — manifest set (written as "uncommitted"; since committed as `b400b82` and pushed)
 Owner asked for the reference analysis under eight topics and for six more documents. **No new evidence arrived** (still 20 stored stills + 2 seen in chat); this pass reorganises and itemises, it does not add observations.
 - `REFERENCE_ANALYSIS.md` §3.0b: coverage table for the eight topics — map partial, 3D models partial (no NPC in any image), character animation not verifiable, VFX static only, UI good for layout/styling, UI animation not verifiable, shops/NPC sellers partial, HUD/power display good.
 - New in `Documentation/`: `WORLD_DESIGN.md` (8 worlds, travel, per-world identity), `ART_DIRECTION.md` (identity, palette, rules), `ANIMATION_MANIFEST.md` (itemised, IDs, all "none"), `VFX_MANIFEST.md` (itemised; 7 emitters exist), `UI_DESIGN_SYSTEM.md` (tokens, components, layout-by-function, HUD placement), `ASSET_MANIFEST.md` (what exists, with asset IDs and issues).
 - Document roles, to avoid overlap: `MAP_VISUAL_DIRECTION` = island layout · `WORLD_DESIGN` = all worlds · `ART_DIRECTION` = global rules · `MODEL_ART_DIRECTION` = per-family model rules · `ANIMATION_DIRECTION` = feel · `ANIMATION_MANIFEST` = list · `UI_DESIGN_PLAN` = the 20 windows · `UI_DESIGN_SYSTEM` = tokens/components · `ASSET_REQUIREMENTS` = to make · `ASSET_MANIFEST` = exists.
-- No code, map, model or Figma change. No UI built. Not committed, not pushed.
+- No code, map, model or Figma change. No UI built. ~~Not committed, not pushed.~~ **Corrected:** committed as `b400b82` and pushed to `origin/feature/reference-study` with the owner's approval.
 
 Waiting on the owner: more UI references; video of motion; confirm the reference source; review the direction documents; decisions D-012 (mesh source) and D-013 (paid luck/ads/trading); approval to commit.
 

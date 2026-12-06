@@ -86,3 +86,16 @@ No animation blocks movement input; every loop ≤ 2 s; gameplay results never w
 ## Open items
 - Route for `Asset` animations (Studio MCP `generate_animation` vs. scripted KeyframeSequences published by the owner) — spike not run.
 - Video of the reference to compare feel.
+
+## Added 2026-12-06 - procedural prototypes (not animation assets)
+
+Status vocabulary from `DESIGN_STANDARD.md` section 1. Everything below is code-driven motion in `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau`; no Animation asset exists and none is claimed.
+
+| ID | What | Trigger | Method | Status | Test result (Studio playtest 2026-12-06, 1 player) |
+|---|---|---|---|---|---|
+| AN-P01 | Display idle: slow spin + float | model tagged `LPDisplay` with anchored PrimaryPart, streamed in | Heartbeat sets root CFrame | PROTOTYPE, TESTED | 10/10 showcase models moving; Galaxy sample dY 0.028 stud, yaw 0.135 rad in 0.25 s |
+| AN-P02 | Energy pulse / flicker (neon parts, lights) | instance tagged `LPPulse` | Heartbeat sine on Transparency or Brightness | PROTOTYPE, TESTED | Neon Energy ring segment 0.28 -> 0.41 in 0.35 s; held Divine orb 0.00 -> 0.08 in 0.5 s; 134 tagged instances in Workspace |
+| AN-P03 | Rotating sub-assembly (Galaxy rings and moons, Divine halos) | hub part tagged `LPSpin` holding `SpinWeld` | Heartbeat rotates Weld.C0 about hub Y | PROTOTYPE, TESTED | Moon moved 0.704 stud relative to the handle in 0.4 s; halo weld changing while held by a character; 8 hubs |
+| AN-C (all character animations: hold, lift, train, jump) | - | to be defined per `ANIMATION_DIRECTION.md` | - | NOT STARTED | - |
+
+Triggers needed later for the real training animation: equip (dumbbell welded to hand), train input accepted by the server, rep peak (VFX burst), unequip.

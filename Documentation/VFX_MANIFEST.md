@@ -75,3 +75,21 @@ UI particles and transitions are in `UI_ANIMATION_SPEC.md`.
 
 ## Waiting on the owner
 Video of reference effects (hatch, purchase, training) for feel; approval of the tier lists above.
+
+## Added 2026-12-06 - Dumbbells V2 emitters (prototype)
+
+All use engine textures (`rbxasset://textures/particles/sparkles_main.dds`, `fire_main.dds`, `smoke_main.dds`); no uploaded texture. Two heads per dumbbell, so rates below are per head. Lights: PointLight, no shadows, one per head.
+Test (Studio playtest 2026-12-06): 16 emitters streamed in on the showcase, 16 enabled; no Output errors. Looked at in stills only - particle motion, density and readability on a phone are NOT verified.
+
+| ID | Tier | Emitter (per head) | Rate /s | Extra | Status |
+|---|---|---|---|---|---|
+| VFX-D03 | Power Core | Sparks | 5 | core pulse, amber light | PROTOTYPE |
+| VFX-D04 | Neon Energy | none | 0 | chase pulse on 34 ring segments per head, magenta light | PROTOTYPE |
+| VFX-D05 | Crystal | Sparkles | 6 | heart pulse, violet light | PROTOTYPE |
+| VFX-D06 | Flame | Fire 12 + Embers 4 | 16 | flame-tongue flicker, orange light | PROTOTYPE |
+| VFX-D07 | Frost | Snow | 5 | gem pulse, cold light | PROTOTYPE |
+| VFX-D08 | Toxic Core | Bubbles (locked to part) | 6 | liquid and pipe pulse, green light | PROTOTYPE |
+| VFX-D09 | Galaxy | StarMotes | 6 | spinning ring, two orbiting moons, violet light | PROTOTYPE |
+| VFX-D10 | Divine | Aura | 8 | spinning halos, orb pulse, gold light | PROTOTYPE |
+
+Tiers 1-2 deliberately have no VFX. Budget check against `DESIGN_STANDARD.md` section 2.8: max total rate on one item 32 /s (Flame), max 4 emitters, 2 lights - inside the proposed budget; the budget itself is unmeasured.
