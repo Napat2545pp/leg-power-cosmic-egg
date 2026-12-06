@@ -43,7 +43,7 @@ This block is the current one; the passes above are history.
 | Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `38e798f`) |
 | Parent commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) - fourth pass: QC hardening |
 | Merge status | **NOT MERGED** into `main` or `develop` (both at `fcb5f4e90868c8031e063194f04cdaabde036999`) |
-| Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
+| Dumbbells V2 | **APPROVED** by the owner on 2026-12-06 - visual design, all ten tiers (D-022). Technical QC still open: BUG-017, BUG-028 (partly), mobile, layered clothing / accessories, D-018 |
 | Eggs / Pets | **NOT STARTED** |
 
 Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test). This table was corrected in pass 6 (documentation only, written after `38e798f`). A commit cannot name its own hash, so if `git log` shows a commit after `38e798f`, it contains only that documentation correction; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
@@ -51,6 +51,12 @@ Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c
 - Docs (fifth pass, HISTORICAL wording): current-status sections were set to `e43c32c`, the remote commit at that time. Pass 6 (documentation only) moved them to `38e798f`, the commit that contains the fifth pass. Older "not pushed" wording remains only inside entries marked historical.
 - TESTED: builder branch "no free backup name after 8 attempts" (BUG-031) with the new isolated hook `backup_exhaustion`: 11/11 checks PASS. Record: `Documentation/DUMBBELLS_V2.md` §11.
 - Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not implemented or enforced; BUG-015 / BUG-016 owner review / decision pending; D-015 (Studio-to-Git workflow) **OPEN**. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio.
+
+### Dumbbells V2 owner look + capture set (2026-12-06, after `5e390c6`)
+- Owner visual review (2026-12-06, in a Play session): Claude Code moved the owner's character to `Workspace.Showcase_v2` and attached a temporary copy of tier 1 to the right hand. The owner then wrote, verbatim: "เค ยืนยันทำต่อได้เลย ผมโอเคละ" ("OK, confirmed, carry on, I'm fine with it"). Recorded as: **owner looked and is satisfied enough to continue QC**. It is NOT recorded as the formal status APPROVED - the owner did not name tiers, BUG-015, BUG-016 or D-018; Claude Code asked for an explicit decision. Status stayed **PROTOTYPE** at that moment. **Asked explicitly "confirm changing Dumbbells V2, all 10 tiers, to APPROVED?", the owner then answered, verbatim: "APPROVED ทั้ง 10" ("APPROVED, all ten"). Status is now APPROVED for visual design (D-022).**
+- Capture set: 16 JPG files in `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_qc_capture_set/` taken with the Studio capture tool during that Play session (window visible): overview, silhouette board, angled row, one close-up per tier (tier 4 twice: front and end-on), held tier 1 (front) and held tier 10 (side) on the owner's avatar. Limits: the place's normal lighting, not a neutral rig; the debug HUD is in frame; display models spin, so each close-up is whatever angle the model had - no systematic front/side pair per tier; no lift pose (none exists). One capture with a neighbouring spinning model across the lens was discarded. BUG-028: PARTLY DONE.
+- Frame rate: still **NOT MEASURED**. Probes in the same session: `RenderStepped` gave exactly 20.0 fps (50 ms) with the Studio window visible but not focused, and 3.3 fps (302 ms) for an empty-sky view and for the whole showcase alike once the window was covered - both are Studio background throttles, not rendering cost. A client-side watcher was left running in that Play session: when the window becomes focused and unthrottled it runs three 8-second scenes (A farm, B whole showcase + held Divine, C close view) and writes the result to the `QCFpsResult` attribute of the player. No result existed when this was written.
+Record: `Documentation/DUMBBELLS_V2.md` §12.
 
 ## Collaboration setup (2026-12-06)
 
@@ -110,4 +116,4 @@ Known bugs: `BUG_REPORT.md`. Four dumbbell textures and one unknown asset id fai
 
 ## Next
 
-Owner review of Dumbbells V2 after the final QC gate (frame rate and captures need the Studio window visible: BUG-017, BUG-028) → owner approval → Eggs → UI architecture. Paused, still to do later: Phase 2 — Farm World: real farm art (house, platforms, fences), rebuild the hub around the five farms, fix the title sign and portals.
+Dumbbells V2: owner approval given 2026-12-06 (visual design, all ten tiers, D-022). Remaining: frame rate with the Studio window focused (BUG-017), rest of the capture set (BUG-028), D-018 → Eggs on the owner's instruction → UI architecture. Paused, still to do later: Phase 2 — Farm World: real farm art (house, platforms, fences), rebuild the hub around the five farms, fix the title sign and portals.

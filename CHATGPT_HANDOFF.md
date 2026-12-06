@@ -13,7 +13,7 @@ One shared world per server, **max 5 players, 5 personal farms**; each farm has 
 
 ## 2. Current phase
 
-Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Phase 2 (Farm World) is paused by the owner. Current activity (2026-12-06): real asset production, starting with Dumbbells V2 — a PROTOTYPE that has been through the final QC gate (`f84bf73`), a fourth hardening pass (`e43c32c`) and a fifth pass with status sync and the BUG-031 exhaustion test (`38e798f`, §9) and is waiting for the owner's review. Eggs and Pets: **NOT STARTED**.
+Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Phase 2 (Farm World) is paused by the owner. Current activity (2026-12-06): real asset production, starting with Dumbbells V2 — **APPROVED by the owner on 2026-12-06 for visual design, all ten tiers (D-022)**, after it had been through the final QC gate (`f84bf73`), a fourth hardening pass (`e43c32c`) and a fifth pass with status sync and the BUG-031 exhaustion test (`38e798f`, §9) and an owner look in Play (§9, last entry). Technical QC items remain open. Eggs and Pets: **NOT STARTED** (they wait for the owner's instruction).
 
 ### Current status
 | Item | Current value (verified 2026-12-06 with `git status`, `git rev-parse`, `git ls-remote origin`) |
@@ -23,12 +23,12 @@ Phase 1 (Foundation) — implemented and tested with one player in Studio, with 
 | Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `38e798f`) |
 | Parent commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) - fourth pass: QC hardening |
 | Merge status | **NOT MERGED** into `main` or `develop` (both at `fcb5f4e90868c8031e063194f04cdaabde036999`) |
-| Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
+| Dumbbells V2 | **APPROVED** by the owner on 2026-12-06 - visual design, all ten tiers (D-022). Technical QC still open: BUG-017, BUG-028 (partly), mobile, layered clothing / accessories, D-018 |
 | Eggs / Pets | **NOT STARTED** |
 
 Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test). This table was corrected in pass 6 (documentation only, written after `38e798f`). A commit cannot name its own hash, so if `git log` shows a commit after `38e798f`, it contains only that documentation correction; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
 
-How to read status in this file: **Code reviewed** = read only; **TESTED** = ran in Studio, result recorded; **NOT TESTED / NOT MEASURED** = not done; **APPROVED** = owner only (nothing is approved yet).
+How to read status in this file: **Code reviewed** = read only; **TESTED** = ran in Studio, result recorded; **NOT TESTED / NOT MEASURED** = not done; **APPROVED** = owner only (so far: the visual design of the ten Dumbbells V2 tiers, D-022).
 
 ## 3. Architecture in short
 
@@ -189,10 +189,18 @@ Git and status: see "Current status" in §2. Scope: documentation status correct
 
 Limits of the BUG-031 test, stated plainly: identity was checked by instance and descendant debug ids and counts, not by a property-by-property snapshot of the old v2 containers; the eight collisions were forced by the hook (eight natural random collisions cannot be produced); run once. The reviewer has not run Studio; all outputs are from Claude Code's session.
 
-### LATEST — documentation fix, pass 6 on 2026-12-06 (answers the review of `38e798f`)
+### Documentation fix, pass 6 on 2026-12-06 (answers the review of `38e798f`; committed as `5e390c6`, **pushed**)
 Documentation only. Current-status sections of this file (§2 table, §6 Git line, §11), `CURRENT_TASK.md`, `PROGRESS.md` and `Documentation/DUMBBELLS_V2.md` §11.1 now name `38e798f` as the current remote commit and `e43c32c` as its parent. `BUG_REPORT.md` and `DECISIONS.md` were inspected and needed no change. No code, builder, model, Studio or place change; no test was run in this pass.
 
 Statuses, unchanged: BUG-031 stays **CLOSED - TESTED** (Studio Edit mode, 11/11 checks PASS) with its limits: eight collisions forced by the isolated test hook; old V2 containers checked by instance identity, names, descendant ids and counts, not a complete property snapshot; executed once; ChatGPT has not independently executed the Studio test. BUG-017 frame rate NOT MEASURED; BUG-028 QC captures NOT DONE; mobile NOT TESTED; layered clothing / accessories NOT TESTED; D-018 OPEN (owner decision); D-021 OPEN PROPOSAL, not implemented or enforced; BUG-015 / BUG-016 owner review / decision pending; D-015 Studio-to-Git workflow OPEN. Dumbbells V2: **PROTOTYPE**, not APPROVED. Eggs / Pets: NOT STARTED.
+
+### LATEST — owner look, capture set, frame-rate probes on 2026-12-06 (after `5e390c6`, the pass-6 documentation commit, pushed)
+Record: `Documentation/DUMBBELLS_V2.md` §12. No code, builder or stored-model change.
+- Owner visual review (2026-12-06, in a Play session): Claude Code moved the owner's character to `Workspace.Showcase_v2` and attached a temporary copy of tier 1 to the right hand. The owner then wrote, verbatim: "เค ยืนยันทำต่อได้เลย ผมโอเคละ" ("OK, confirmed, carry on, I'm fine with it"). Recorded as: **owner looked and is satisfied enough to continue QC**. It is NOT recorded as the formal status APPROVED - the owner did not name tiers, BUG-015, BUG-016 or D-018; Claude Code asked for an explicit decision. Status stayed **PROTOTYPE** at that moment. **Asked explicitly "confirm changing Dumbbells V2, all 10 tiers, to APPROVED?", the owner then answered, verbatim: "APPROVED ทั้ง 10" ("APPROVED, all ten"). Status is now APPROVED for visual design (D-022).**
+- Capture set: 16 JPG files in `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_qc_capture_set/` taken with the Studio capture tool during that Play session (window visible): overview, silhouette board, angled row, one close-up per tier (tier 4 twice: front and end-on), held tier 1 (front) and held tier 10 (side) on the owner's avatar. Limits: the place's normal lighting, not a neutral rig; the debug HUD is in frame; display models spin, so each close-up is whatever angle the model had - no systematic front/side pair per tier; no lift pose (none exists). One capture with a neighbouring spinning model across the lens was discarded. BUG-028 is now PARTLY DONE.
+- Frame rate: still **NOT MEASURED**. Probes in the same session: `RenderStepped` gave exactly 20.0 fps (50 ms) with the Studio window visible but not focused, and 3.3 fps (302 ms) for an empty-sky view and for the whole showcase alike once the window was covered - both are Studio background throttles, not rendering cost. A client-side watcher was left running in that Play session: when the window becomes focused and unthrottled it runs three 8-second scenes (A farm, B whole showcase + held Divine, C close view) and writes the result to the `QCFpsResult` attribute of the player. No result existed when this was written.
+- Unchanged: BUG-031 closed (tested, stated limits); mobile, layered clothing / accessories NOT TESTED; D-018 OPEN; D-021 OPEN PROPOSAL; BUG-015 / BUG-016 owner decision pending; D-015 OPEN. Eggs / Pets NOT STARTED.
+- **Owner approval (D-022).** Owner, verbatim: "APPROVED ทั้ง 10". What the approval covers: the look of the ten tiers as built - silhouette, materials, effects, identity - which the owner saw in `Workspace.Showcase_v2` in Play, plus tier 1 held on the owner's avatar at `HoldScale` 1.0 (tier 10 was put in the hand afterwards for captures). What it does not close: frame rate NOT MEASURED (BUG-017); capture set PARTLY DONE (BUG-028); mobile NOT TESTED; layered clothing / accessories NOT TESTED; lift-pose family D-018 OPEN (no training animation exists and none was shown); D-021 OPEN PROPOSAL; D-015 OPEN. Approval does not start Eggs / Pets: they are still NOT STARTED and wait for the owner's instruction. The showcase title in Studio still reads "PROTOTYPE" because it is written by the builder, which was not changed. BUG-015 closed; BUG-016 idle-carry size accepted (Claude Code's reading).
 
 ## 10. Important decisions
 
@@ -204,10 +212,10 @@ Full list in `DECISIONS.md`. Ones worth a reviewer's opinion:
 
 ## 11. Recommended next task
 
-Current gate: **Dumbbells V2 — QC done as far as it can be without the owner; waiting for the owner's review. Eggs do not start before that.**
+Current gate: **Dumbbells V2 visual design APPROVED by the owner (D-022). Open before or alongside the next asset: frame rate (BUG-017, needs the Studio window focused), rest of the capture set (BUG-028), D-018 lift poses. Eggs start only on the owner's instruction.**
 1. Owner, with the Studio window visible and focused: let Claude Code run the frame-rate scenarios A/B/C (closes BUG-017) and take the capture set (closes BUG-028); look at `Workspace.Showcase_v2`; approve or reject per tier; decide BUG-016 (held size) and BUG-027 (lift family).
 2. Owner: decide whether the pass-6 documentation correction is committed and pushed (the fifth pass, `38e798f`, is already pushed); decide D-018 and D-015 (the owner saved a local `Roblox Map Trian.rbxl`, untracked; Studio changes after that save are in the open session only).
-3. Only after the owner's approval of the dumbbells: Eggs, starting from `Families.Egg` in `AssetValidationConfig` (proposal) and the same builder pattern.
+3. The owner's approval of the dumbbells is given; on the owner's instruction: Eggs, starting from `Families.Egg` in `AssetValidationConfig` (proposal) and the same builder pattern.
 4. Unchanged older items: set Max Players 5, enable Studio API access, run the Live data tests (BUG-001) before any system that grants currency; decide D-008, D-012, D-013.
 
 ## 12. Questions for the reviewer

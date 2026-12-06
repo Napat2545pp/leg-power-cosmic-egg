@@ -2,7 +2,18 @@
 
 Last updated: 2026-12-06
 
-## Now: Dumbbells V2 — current remote status sync (pass 6, documentation only). PROTOTYPE. Waiting for owner review. Eggs / Pets NOT STARTED.
+## Now: Dumbbells V2 — APPROVED by the owner (visual design, all ten tiers, 2026-12-06, D-022). Remaining technical QC in progress. Eggs / Pets NOT STARTED.
+
+**Approval record.** Owner, verbatim: "APPROVED ทั้ง 10". What the approval covers: the look of the ten tiers as built - silhouette, materials, effects, identity - which the owner saw in `Workspace.Showcase_v2` in Play, plus tier 1 held on the owner's avatar at `HoldScale` 1.0 (tier 10 was put in the hand afterwards for captures). What it does not close: frame rate NOT MEASURED (BUG-017); capture set PARTLY DONE (BUG-028); mobile NOT TESTED; layered clothing / accessories NOT TESTED; lift-pose family D-018 OPEN (no training animation exists and none was shown); D-021 OPEN PROPOSAL; D-015 OPEN. Approval does not start Eggs / Pets: they are still NOT STARTED and wait for the owner's instruction. The showcase title in Studio still reads "PROTOTYPE" because it is written by the builder, which was not changed.
+
+### Latest (2026-12-06, after `5e390c6`; record: `Documentation/DUMBBELLS_V2.md` §12)
+- Owner visual review (2026-12-06, in a Play session): Claude Code moved the owner's character to `Workspace.Showcase_v2` and attached a temporary copy of tier 1 to the right hand. The owner then wrote, verbatim: "เค ยืนยันทำต่อได้เลย ผมโอเคละ" ("OK, confirmed, carry on, I'm fine with it"). Recorded as: **owner looked and is satisfied enough to continue QC**. It is NOT recorded as the formal status APPROVED - the owner did not name tiers, BUG-015, BUG-016 or D-018; Claude Code asked for an explicit decision. Status stayed **PROTOTYPE** at that moment. **Asked explicitly "confirm changing Dumbbells V2, all 10 tiers, to APPROVED?", the owner then answered, verbatim: "APPROVED ทั้ง 10" ("APPROVED, all ten"). Status is now APPROVED for visual design (D-022).**
+- Capture set: 16 JPG files in `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_qc_capture_set/` taken with the Studio capture tool during that Play session (window visible): overview, silhouette board, angled row, one close-up per tier (tier 4 twice: front and end-on), held tier 1 (front) and held tier 10 (side) on the owner's avatar. Limits: the place's normal lighting, not a neutral rig; the debug HUD is in frame; display models spin, so each close-up is whatever angle the model had - no systematic front/side pair per tier; no lift pose (none exists). One capture with a neighbouring spinning model across the lens was discarded.
+- Frame rate: still **NOT MEASURED**. Probes in the same session: `RenderStepped` gave exactly 20.0 fps (50 ms) with the Studio window visible but not focused, and 3.3 fps (302 ms) for an empty-sky view and for the whole showcase alike once the window was covered - both are Studio background throttles, not rendering cost. A client-side watcher was left running in that Play session: when the window becomes focused and unthrottled it runs three 8-second scenes (A farm, B whole showcase + held Divine, C close view) and writes the result to the `QCFpsResult` attribute of the player. No result existed when this was written.
+- Changed in this step: `BUG_REPORT.md`, `Documentation/DUMBBELLS_V2.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`, new folder `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_qc_capture_set/`. No code change. Not committed, not pushed when written (the remote head is in the table below plus `5e390c6`, the pass-6 documentation commit; check `git ls-remote`).
+- Needed from the owner: (1) done - APPROVED, all ten; still to decide: D-018 lift poses, and when Eggs start; (2) click the Studio window and leave it focused for about a minute while Play runs, so the frame-rate watcher can finish (BUG-017).
+
+## Previous: current remote status sync (pass 6, documentation only) — committed as `5e390c6`, pushed
 
 ### Current status
 | Item | Current value (verified 2026-12-06 with `git status`, `git rev-parse`, `git ls-remote origin`) |
@@ -12,7 +23,7 @@ Last updated: 2026-12-06
 | Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `38e798f`) |
 | Parent commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) - fourth pass: QC hardening |
 | Merge status | **NOT MERGED** into `main` or `develop` (both at `fcb5f4e90868c8031e063194f04cdaabde036999`) |
-| Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
+| Dumbbells V2 | **APPROVED** by the owner on 2026-12-06 - visual design, all ten tiers (D-022). Technical QC still open: BUG-017, BUG-028 (partly), mobile, layered clothing / accessories, D-018 |
 | Eggs / Pets | **NOT STARTED** |
 
 Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test). This table was corrected in pass 6 (documentation only, written after `38e798f`). A commit cannot name its own hash, so if `git log` shows a commit after `38e798f`, it contains only that documentation correction; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.

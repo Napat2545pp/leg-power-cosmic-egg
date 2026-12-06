@@ -1,6 +1,6 @@
 # DUMBBELLS V2 — build plan and record
 
-Created 2026-12-06. **Read order:** §11 (current status + backup-name exhaustion test) → §10 (QC hardening, fourth pass) → §9 (final QC gate) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **PROTOTYPE**, not approved by the owner.
+Created 2026-12-06. **Read order:** §12 (owner look, capture set, frame-rate probes) → §11 (current status + backup-name exhaustion test) → §10 (QC hardening, fourth pass) → §9 (final QC gate) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **APPROVED by the owner on 2026-12-06 for visual design, all ten tiers** (§12.5, D-022); technical QC items remain open. Older sections say PROTOTYPE / not approved: true when written, HISTORICAL now.
 
 ## 1. Why v2
 v1 (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`) is ten generated meshes with inconsistent size and orientation, four failing textures (BUG-005), two off-concept tiers, no grip point, no VFX. v1 is **kept untouched as backup**.
@@ -412,7 +412,7 @@ Frame rate **NOT MEASURED** (BUG-017) and the new capture set **NOT DONE** (BUG-
 | Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `38e798f`) |
 | Parent commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) - fourth pass: QC hardening |
 | Merge status | **NOT MERGED** into `main` or `develop` (both at `fcb5f4e90868c8031e063194f04cdaabde036999`) |
-| Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
+| Dumbbells V2 | **APPROVED** by the owner on 2026-12-06 - visual design, all ten tiers (D-022). Technical QC still open: BUG-017, BUG-028 (partly), mobile, layered clothing / accessories, D-018 |
 | Eggs / Pets | **NOT STARTED** |
 
 Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test). This table was corrected in pass 6 (documentation only, written after `38e798f`). A commit cannot name its own hash, so if `git log` shows a commit after `38e798f`, it contains only that documentation correction; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
@@ -454,3 +454,21 @@ Limits: the old v2 containers were compared by instance identity, name, descenda
 
 ### 11.3 Unchanged in this pass
 Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not implemented or enforced; BUG-015 / BUG-016 owner review / decision pending; D-015 (Studio-to-Git workflow) **OPEN**. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio. Dumbbells V2 stays **PROTOTYPE**. No geometry, VFX or `HoldScale` change; `Dumbbells_v1` untouched; place not saved or published.
+
+## 12. Owner look, capture set and frame-rate probes (2026-12-06, after `5e390c6`)
+No code, builder, stored model, `HoldScale` or `HoldOffset` change. Everything here happened inside one Play session started by the owner; the temporary held copy and the watcher disappear when Play stops. Place not saved or published.
+
+### 12.1 Owner visual review
+Owner visual review (2026-12-06, in a Play session): Claude Code moved the owner's character to `Workspace.Showcase_v2` and attached a temporary copy of tier 1 to the right hand. The owner then wrote, verbatim: "เค ยืนยันทำต่อได้เลย ผมโอเคละ" ("OK, confirmed, carry on, I'm fine with it"). Recorded as: **owner looked and is satisfied enough to continue QC**. It is NOT recorded as the formal status APPROVED - the owner did not name tiers, BUG-015, BUG-016 or D-018; Claude Code asked for an explicit decision. Status stayed **PROTOTYPE** at that moment. **Asked explicitly "confirm changing Dumbbells V2, all 10 tiers, to APPROVED?", the owner then answered, verbatim: "APPROVED ทั้ง 10" ("APPROVED, all ten"). Status is now APPROVED for visual design (D-022).**
+
+### 12.2 Capture set (BUG-028) - PARTLY DONE
+Capture set: 16 JPG files in `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_qc_capture_set/` taken with the Studio capture tool during that Play session (window visible): overview, silhouette board, angled row, one close-up per tier (tier 4 twice: front and end-on), held tier 1 (front) and held tier 10 (side) on the owner's avatar. Limits: the place's normal lighting, not a neutral rig; the debug HUD is in frame; display models spin, so each close-up is whatever angle the model had - no systematic front/side pair per tier; no lift pose (none exists). One capture with a neighbouring spinning model across the lens was discarded.
+
+### 12.3 Frame rate (BUG-017) - NOT MEASURED
+Frame rate: still **NOT MEASURED**. Probes in the same session: `RenderStepped` gave exactly 20.0 fps (50 ms) with the Studio window visible but not focused, and 3.3 fps (302 ms) for an empty-sky view and for the whole showcase alike once the window was covered - both are Studio background throttles, not rendering cost. A client-side watcher was left running in that Play session: when the window becomes focused and unthrottled it runs three 8-second scenes (A farm, B whole showcase + held Divine, C close view) and writes the result to the `QCFpsResult` attribute of the player. No result existed when this was written.
+
+### 12.4 Temporary hold used for the look (not an equip system)
+Server-side, Play only: clone of the stored model, `ScaleTo(HoldScale)`, `PivotTo` the right-hand grip position with the bar along the character's facing direction and `HoldOffset` outward, then a `Weld` hand -> Handle (BUG-025 order). Tier 1: handle 0.14 stud from the hand part. A chat listener (type 1-10 / `drop`) was installed for switching tiers; it was NOT TESTED.
+
+### 12.5 Owner approval - APPROVED, all ten tiers (2026-12-06)
+Owner, verbatim: "APPROVED ทั้ง 10". What the approval covers: the look of the ten tiers as built - silhouette, materials, effects, identity - which the owner saw in `Workspace.Showcase_v2` in Play, plus tier 1 held on the owner's avatar at `HoldScale` 1.0 (tier 10 was put in the hand afterwards for captures). What it does not close: frame rate NOT MEASURED (BUG-017); capture set PARTLY DONE (BUG-028); mobile NOT TESTED; layered clothing / accessories NOT TESTED; lift-pose family D-018 OPEN (no training animation exists and none was shown); D-021 OPEN PROPOSAL; D-015 OPEN. Approval does not start Eggs / Pets: they are still NOT STARTED and wait for the owner's instruction. The showcase title in Studio still reads "PROTOTYPE" because it is written by the builder, which was not changed. Recorded as D-022. No model, `HoldScale` or `HoldOffset` value changed with the approval.

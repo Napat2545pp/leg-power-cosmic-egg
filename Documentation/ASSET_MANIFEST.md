@@ -3,7 +3,7 @@
 Inventory of assets that **exist** on 2026-12-06, where they are, how they were made and what state they are in.
 What still has to be made is in `ASSET_REQUIREMENTS.md`.
 
-Quality: **grey-box** (placeholder geometry), **first pass** (made once, below the bar), **approved** (owner accepted). Nothing is approved yet.
+Quality: **grey-box** (placeholder geometry), **first pass** (made once, below the bar), **approved** (owner accepted). Approved so far: the ten Dumbbells V2 tiers, visual design, 2026-12-06 (D-022).
 All 3D content lives only in the unsaved Studio place (BUG-002), not in git.
 
 ## Dumbbells V2 (added 2026-12-06) — status vocabulary of `DESIGN_STANDARD.md` §1
@@ -36,7 +36,7 @@ Still NOT TESTED (as of the review fix; see the QC gate below for what changed):
 
 ### Final QC gate 2026-12-06 (third pass) - current state
 
-No geometry changed; the set was rebuilt by the hardened builder. Quality Status of all ten: **PROTOTYPE**. Owner approval: **none yet**.
+No geometry changed; the set was rebuilt by the hardened builder. Quality Status of all ten: **PROTOTYPE** when this was written. **Update 2026-12-06: owner approval given - APPROVED, all ten tiers, visual design (D-022). The Quality column in the table above predates it. Technical QC open: BUG-017, BUG-028 (partly done), mobile, D-018.**
 
 | Aspect | State | Evidence |
 |---|---|---|

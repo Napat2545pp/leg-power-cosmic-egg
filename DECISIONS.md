@@ -63,3 +63,9 @@ Status: accepted.
 
 ## D-021 Active-pet budget is separate from the per-asset budget (2026-12-06, proposal)
 `AssetValidationConfig.ActiveBudgets` proposes 8 active pets per player, 40 per server, 25 (max 50) tag-animated models per client, based on the animator stress test on a render-throttled client. Not enforced by any system; to be re-measured at a real frame rate before pets are built. Status: open.
+
+## D-022 Owner approves the visual design of all ten Dumbbells V2 tiers (2026-12-06)
+Decision by the owner, verbatim: "APPROVED ทั้ง 10", in answer to Claude Code's explicit question whether to set all ten tiers to APPROVED. Before that the owner had looked at the showcase and at tier 1 held by their avatar in a Play session and written "เค ยืนยันทำต่อได้เลย ผมโอเคละ".
+What the approval covers: the look of the ten tiers as built - silhouette, materials, effects, identity - which the owner saw in `Workspace.Showcase_v2` in Play, plus tier 1 held on the owner's avatar at `HoldScale` 1.0 (tier 10 was put in the hand afterwards for captures). What it does not close: frame rate NOT MEASURED (BUG-017); capture set PARTLY DONE (BUG-028); mobile NOT TESTED; layered clothing / accessories NOT TESTED; lift-pose family D-018 OPEN (no training animation exists and none was shown); D-021 OPEN PROPOSAL; D-015 OPEN. Approval does not start Eggs / Pets: they are still NOT STARTED and wait for the owner's instruction. The showcase title in Studio still reads "PROTOTYPE" because it is written by the builder, which was not changed.
+Claude Code's reading, marked as such: BUG-015 (Crystal) is closed by this approval; the held size at scale 1.0 (BUG-016) is accepted as seen in idle carry; D-018 stays open for the lift poses.
+Status: accepted (owner).
