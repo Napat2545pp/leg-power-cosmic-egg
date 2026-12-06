@@ -33,24 +33,24 @@ Answers the review of `f84bf73`. Status: **PROTOTYPE**, not approved, Eggs not s
 - NOT MEASURED: frame rate (BUG-017). NOT DONE: capture set (BUG-028). NOT TESTED: mobile, layered clothing, accessories.
 Record: `Documentation/DUMBBELLS_V2.md` §10. Committed as `e43c32c` and **pushed** to `origin/feature/reference-study` (parent `f84bf73`).
 
-### Dumbbells V2 status sync + BUG-031 test (2026-12-06, fifth pass) - current state
+### Dumbbells V2 status sync + BUG-031 test (2026-12-06, fifth pass; committed as `38e798f`, pushed) - current state
 This block is the current one; the passes above are history.
 
 | Item | Current value (verified 2026-12-06 with `git status`, `git rev-parse`, `git ls-remote origin`) |
 |---|---|
 | Current branch | `feature/reference-study` |
-| Current remote commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) |
-| Push status | **PUSHED** to `origin/feature/reference-study` |
-| Parent commit | `f84bf73209e5c6db524e7e5a5c786d42fcbc8145` (`f84bf73`) |
-| Merges | None. Not merged into `main` or `develop` (both at `fcb5f4e`) |
+| Current remote commit | `38e798f80eb683cce8d1e5282ad274ebd7d29345` (short `38e798f`) - fifth pass: status sync + BUG-031 exhaustion test |
+| Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `38e798f`) |
+| Parent commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) - fourth pass: QC hardening |
+| Merge status | **NOT MERGED** into `main` or `develop` (both at `fcb5f4e90868c8031e063194f04cdaabde036999`) |
 | Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
 | Eggs / Pets | **NOT STARTED** |
 
-Changes made after `e43c32c` (status sync + BUG-031 test, fifth pass) are not part of that commit. A commit cannot name its own hash, so: if `git log` shows a commit after `e43c32c`, it contains only that pass; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
+Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test). This table was corrected in pass 6 (documentation only, written after `38e798f`). A commit cannot name its own hash, so if `git log` shows a commit after `38e798f`, it contains only that documentation correction; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
 
-- Docs: every current-status section now states `e43c32c` as pushed; older "not pushed" wording remains only inside entries marked historical.
+- Docs (fifth pass, HISTORICAL wording): current-status sections were set to `e43c32c`, the remote commit at that time. Pass 6 (documentation only) moved them to `38e798f`, the commit that contains the fifth pass. Older "not pushed" wording remains only inside entries marked historical.
 - TESTED: builder branch "no free backup name after 8 attempts" (BUG-031) with the new isolated hook `backup_exhaustion`: 11/11 checks PASS. Record: `Documentation/DUMBBELLS_V2.md` §11.
-- Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not enforced. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio.
+- Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not implemented or enforced; BUG-015 / BUG-016 owner review / decision pending; D-015 (Studio-to-Git workflow) **OPEN**. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio.
 
 ## Collaboration setup (2026-12-06)
 

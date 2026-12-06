@@ -402,20 +402,20 @@ Kept apart from the per-asset limits, in `ActiveBudgets` (also `PROPOSAL`): per-
 ### 10.6 Still open after this pass
 Frame rate **NOT MEASURED** (BUG-017) and the new capture set **NOT DONE** (BUG-028): the Studio window was minimised for the whole pass. Mobile, layered clothing and catalogue accessories **NOT TESTED**. Owner approval: none - status **PROTOTYPE**.
 
-## 11. Status sync and backup-name exhaustion test, fifth pass (2026-12-06) - answers the review of `e43c32c`
+## 11. Status sync and backup-name exhaustion test, fifth pass (2026-12-06) - answers the review of `e43c32c`; committed as `38e798f`, pushed
 
-### 11.1 Current status
+### 11.1 Current status (corrected in pass 6, documentation only)
 | Item | Current value (verified 2026-12-06 with `git status`, `git rev-parse`, `git ls-remote origin`) |
 |---|---|
 | Current branch | `feature/reference-study` |
-| Current remote commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) |
-| Push status | **PUSHED** to `origin/feature/reference-study` |
-| Parent commit | `f84bf73209e5c6db524e7e5a5c786d42fcbc8145` (`f84bf73`) |
-| Merges | None. Not merged into `main` or `develop` (both at `fcb5f4e`) |
+| Current remote commit | `38e798f80eb683cce8d1e5282ad274ebd7d29345` (short `38e798f`) - fifth pass: status sync + BUG-031 exhaustion test |
+| Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `38e798f`) |
+| Parent commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) - fourth pass: QC hardening |
+| Merge status | **NOT MERGED** into `main` or `develop` (both at `fcb5f4e90868c8031e063194f04cdaabde036999`) |
 | Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
 | Eggs / Pets | **NOT STARTED** |
 
-Changes made after `e43c32c` (status sync + BUG-031 test, fifth pass) are not part of that commit. A commit cannot name its own hash, so: if `git log` shows a commit after `e43c32c`, it contains only that pass; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
+Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test). This table was corrected in pass 6 (documentation only, written after `38e798f`). A commit cannot name its own hash, so if `git log` shows a commit after `38e798f`, it contains only that documentation correction; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
 
 ### 11.2 BUG-031 "no free backup name after 8 attempts" - TESTED (Studio, Edit mode)
 Feasibility: the branch runs before any rename, inside a build that only creates temporary containers, so it can be reached safely if all eight candidates collide. Random suffixes cannot be made to collide, so one hook line was added inside the existing loop; the collision check, the 8-attempt limit and the exit path are the normal code:
@@ -453,4 +453,4 @@ OVERALL: PASS
 Limits: the old v2 containers were compared by instance identity, name, descendant ids and counts - not by a property-level snapshot (the builder leaves before the swap section, the only code that touches them). The collisions are forced by the hook. Cosmetic wording, not changed: on exhaustion the collision line still says "another suffix chosen". Run once.
 
 ### 11.3 Unchanged in this pass
-Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not enforced. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio. Dumbbells V2 stays **PROTOTYPE**. No geometry, VFX or `HoldScale` change; `Dumbbells_v1` untouched; place not saved or published.
+Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not implemented or enforced; BUG-015 / BUG-016 owner review / decision pending; D-015 (Studio-to-Git workflow) **OPEN**. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio. Dumbbells V2 stays **PROTOTYPE**. No geometry, VFX or `HoldScale` change; `Dumbbells_v1` untouched; place not saved or published.

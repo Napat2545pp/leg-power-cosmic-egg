@@ -2,37 +2,40 @@
 
 Last updated: 2026-12-06
 
-## Now: Dumbbells V2 — status sync and remaining QC (fifth pass). PROTOTYPE. Waiting for owner review. Eggs / Pets NOT STARTED.
+## Now: Dumbbells V2 — current remote status sync (pass 6, documentation only). PROTOTYPE. Waiting for owner review. Eggs / Pets NOT STARTED.
 
 ### Current status
 | Item | Current value (verified 2026-12-06 with `git status`, `git rev-parse`, `git ls-remote origin`) |
 |---|---|
 | Current branch | `feature/reference-study` |
-| Current remote commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) |
-| Push status | **PUSHED** to `origin/feature/reference-study` |
-| Parent commit | `f84bf73209e5c6db524e7e5a5c786d42fcbc8145` (`f84bf73`) |
-| Merges | None. Not merged into `main` or `develop` (both at `fcb5f4e`) |
+| Current remote commit | `38e798f80eb683cce8d1e5282ad274ebd7d29345` (short `38e798f`) - fifth pass: status sync + BUG-031 exhaustion test |
+| Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `38e798f`) |
+| Parent commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) - fourth pass: QC hardening |
+| Merge status | **NOT MERGED** into `main` or `develop` (both at `fcb5f4e90868c8031e063194f04cdaabde036999`) |
 | Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
 | Eggs / Pets | **NOT STARTED** |
 
-Changes made after `e43c32c` (status sync + BUG-031 test, fifth pass) are not part of that commit. A commit cannot name its own hash, so: if `git log` shows a commit after `e43c32c`, it contains only that pass; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
+Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test). This table was corrected in pass 6 (documentation only, written after `38e798f`). A commit cannot name its own hash, so if `git log` shows a commit after `38e798f`, it contains only that documentation correction; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
 
-### This pass (2026-12-06)
+### This pass (pass 6, 2026-12-06) - documentation only
+Current-status sections of `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md` and `Documentation/DUMBBELLS_V2.md` corrected from `e43c32c` to `38e798f` (current remote commit; parent `e43c32c`). `BUG_REPORT.md` and `DECISIONS.md` inspected: no statement about the current commit, not changed. No code, builder, model, Studio or place change; no test run. BUG-031 stays **CLOSED - TESTED** (Studio Edit mode, 11/11 checks PASS) with its limits: eight collisions forced by the isolated test hook; old V2 containers checked by instance identity, names, descendant ids and counts, not a complete property snapshot; executed once; ChatGPT has not independently executed the Studio test.
+
+### Fifth pass (2026-12-06) - committed as `38e798f`, pushed
 | # | Task | State |
 |---|---|---|
-| 1 | Synchronise status documents to `e43c32c` | Done - `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`, `Documentation/DUMBBELLS_V2.md` |
+| 1 | Synchronise status documents to `e43c32c` (the remote commit at that time) | Done - `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`, `Documentation/DUMBBELLS_V2.md` |
 | 2 | Keep outstanding statuses honest | Done - nothing upgraded without a test (list below) |
 | 3 | BUG-031 backup-name exhaustion | **TESTED** in Studio (Edit mode) with the new hook `backup_exhaustion`: 11/11 checks PASS. Output: `Documentation/DUMBBELLS_V2.md` §11 |
 
-Changed files in this pass: `tools/builders/build_dumbbells_v2.luau` (one test-hook line + two comment lines; normal naming logic unchanged), `Documentation/DUMBBELLS_V2.md`, `BUG_REPORT.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`.
+Changed files in the fifth pass: `tools/builders/build_dumbbells_v2.luau` (one test-hook line + two comment lines; normal naming logic unchanged), `Documentation/DUMBBELLS_V2.md`, `BUG_REPORT.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`.
 Studio: the test built temporary containers, the builder discarded them, the harness removed its eight dummy folders. `Dumbbells_v2`, `Showcase_v2`, `Dumbbells_v1`, `Workspace.Showcase` are the same instances as before. Nothing saved or published. `Roblox Map Trian.rbxl` untracked, not included.
 
-Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not enforced. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio. Owner decisions also open: BUG-015, BUG-016, D-015.
+Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not implemented or enforced; BUG-015 / BUG-016 owner review / decision pending; D-015 (Studio-to-Git workflow) **OPEN**. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio.
 
 Waiting on the owner:
 1. Keep the Studio window visible and focused for one short session (BUG-017, BUG-028).
 2. Review the ten tiers; approve / reject. Decide D-018.
-3. Approve (or not) a commit and a push of this pass. Decide D-015 for the local place file.
+3. Approve (or not) a commit and a push of pass 6 (documentation only; `38e798f` is already pushed). Decide D-015 for the local place file.
 
 ---
 ## History: Dumbbells V2 — QC hardening, fourth pass (answers the review of `f84bf73`) — committed as `e43c32c`, pushed
@@ -141,7 +144,7 @@ Next, in order: fix what the owner rejects → remaining QC (performance with a 
 | Branch | Commit | On GitHub |
 |---|---|---|
 | `main`, `develop` | `fcb5f4e` | yes |
-| `feature/reference-study` (current) | `e43c32cd39844b2397c32d2737a52692c56c048e` (`e43c32c`), parent `f84bf73209e5c6db524e7e5a5c786d42fcbc8145` (history: `f8b0884` prototype → `feb5f84` status docs → `a3e2e8c` review fix → `f84bf73` final QC gate → `e43c32c` QC hardening) | yes - **PUSHED** 2026-12-06 with the owner's approval; `git ls-remote origin` returns `e43c32c` for this branch. Not merged into `main` or `develop` |
+| `feature/reference-study` (current) | `38e798f80eb683cce8d1e5282ad274ebd7d29345` (`38e798f`), parent `e43c32cd39844b2397c32d2737a52692c56c048e` (history: `f8b0884` prototype → `feb5f84` status docs → `a3e2e8c` review fix → `f84bf73` final QC gate → `e43c32c` fourth-pass QC hardening → `38e798f` fifth-pass status sync + BUG-031 exhaustion test) | yes - **PUSHED** 2026-12-06 with the owner's approval; `git ls-remote origin` returns `38e798f` for this branch (local HEAD checked separately: same). **NOT MERGED** into `main` or `develop` |
 | `feature/farm-world` | `a06ebf0` | local branch name only; the commit itself is contained in `feature/reference-study` |
 
 Older entries below that say "not pushed" or "uncommitted" describe the moment they were written and are kept as history.
