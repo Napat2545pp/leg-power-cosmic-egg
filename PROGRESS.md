@@ -22,7 +22,16 @@ The two paragraphs above are history; this is the current state. Status: **PROTO
 - MEASURED: `DisplayAnimator` script cost for scenarios A/B/C on a render-throttled client.
 - NOT MEASURED / NOT DONE: frame rate (BUG-017), new capture set (BUG-028), mobile, layered clothing and catalogue accessories.
 - Findings: curl poses clip at scale 1.0, extended-arm lifts do not (BUG-027); equip code must `PivotTo` before welding (BUG-025).
-Record: `Documentation/DUMBBELLS_V2.md` §9. Committed with the owner's approval; not pushed at the time of writing.
+Record: `Documentation/DUMBBELLS_V2.md` §9. Committed as `f84bf73` and **pushed** to `origin/feature/reference-study`.
+
+### Dumbbells V2 QC hardening (2026-12-06, fourth pass) - current state
+Answers the review of `f84bf73`. Status: **PROTOTYPE**, not approved, Eggs not started.
+- TESTED: canonical `snapshot()` (self-test 78/78); joint allowlist with injected unsupported joints and disconnected parts; five more builder failure paths including a failed rollback with manual recovery and a backup-name collision.
+- MEASURED: `DisplayAnimator` script cost at 10 / 50 / 100 / 250 simulated models on a render-throttled client; registry exact; 5 s rescan kept.
+- Config only: Egg / Pet per-asset proposals revised (30 parts max); active-pet and VFX budgets added as separate proposals.
+- Docs: BUG-027 / D-018 per-pose wording; D-019..D-021; BUG-030, BUG-031.
+- NOT MEASURED: frame rate (BUG-017). NOT DONE: capture set (BUG-028). NOT TESTED: mobile, layered clothing, accessories.
+Record: `Documentation/DUMBBELLS_V2.md` §10. Committed with the owner's approval; not pushed at the time of writing.
 
 ## Collaboration setup (2026-12-06)
 

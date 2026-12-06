@@ -1,6 +1,6 @@
 # DUMBBELLS V2 — build plan and record
 
-Created 2026-12-06. **Read order:** §9 (final QC gate, current) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **PROTOTYPE**, not approved by the owner.
+Created 2026-12-06. **Read order:** §10 (QC hardening, fourth pass, current) → §9 (final QC gate) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **PROTOTYPE**, not approved by the owner.
 
 ## 1. Why v2
 v1 (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`) is ten generated meshes with inconsistent size and orientation, four failing textures (BUG-005), two off-concept tiers, no grip point, no VFX. v1 is **kept untouched as backup**.
@@ -270,10 +270,15 @@ Bodies: default blocky (1/1/1), small thin (height 0.9, width 0.7, depth 0.85), 
 Findings:
 1. The idle carry is clean at scale 1.0 on every body scale tested; the stored values stand.
 2. Any curl that brings the hand in front of the shoulder clips at scale 1.0: with the bar upright the heads meet the upper arm and head, with the wrist turned the inner head meets the chest. This is geometry (a 3.3-5.8 stud bar, hand 1.0-1.6 studs from the body centre), not a per-tier defect.
-3. Lifts that keep the arm extended away from the body - front raise with 15 degrees of abduction, side raise, overhead press - are clean for all ten tiers on all six bodies **without shrinking anything**.
+3. Not every extended-arm pose is clean. Per pose, at scale 1.0, ten tiers on six bodies (static poses):
+   - **Clean on all six bodies (60/60):** front raise **with 15 degrees of abduction** (80/15/0), side raise (0/80/0), overhead press (170/15/0).
+   - **Not universally clean:** front raise **without** abduction (80/0/0) - 57/60; Galaxy and Divine touch the torso/leg on the small thin body and Divine on the owner avatar.
+   - **Some collisions:** half press (140/25/40) - 55/60; four tiers touch the head on the small thin body, one on the owner avatar.
+   - **Collision on every body:** all curl variants.
+   Only the three poses in the first line were clean everywhere, and only as static poses; the path between poses was not tested.
 
 Trade-off for the owner and the future training animation (not decided here):
-- *Collision clearance*: extended-arm lifts are clean at 1.0; curls would need roughly half size or accepted clipping.
+- *Collision clearance*: three specific extended-arm poses are clean at 1.0 (see finding 3); other extended-arm poses are not automatically clean; curls would need a much smaller item or accepted clipping.
 - *Character readability*: at 1.0 the item is 61-107 % of character height; extended-arm poses hold it away from the face and torso, curls put it in front of them.
 - *Equipment size*: stays at 1.0, so tier differences remain readable at simulator camera distance.
 - *Progression fantasy*: big, over-sized equipment is the point of the genre; Divine and Crystal were not shrunk.
@@ -289,3 +294,110 @@ No silhouette or part was changed in this pass (no defect was found that justifi
 2. `python -m http.server 8123 --bind 127.0.0.1 --directory tools/sync/out`
 3. Studio, Edit mode: run `studio_sync.luau` first (it installs `AssetValidationConfig`), then `loadstring(game:GetService("HttpService"):GetAsync("http://127.0.0.1:8123/build_dumbbells_v2.luau", true))()`.
 4. Read the first line of the result (9.1).
+
+## 10. QC hardening, fourth pass (2026-12-06) - answers the review of `f84bf73`
+
+Reviewed state: commit `f84bf73` (pushed to `origin/feature/reference-study`). Status after this pass: still **PROTOTYPE**, not approved. No model geometry changed. No egg, pet, gameplay system, remote, data field or UI was created or changed. Everything marked TESTED below was executed in Studio in this pass.
+
+### 10.1 snapshot() - canonical, compared in full - TESTED
+The rolling hash is gone. `snapshot(root)` now writes one text line per instance (root included): path from the root, class, the properties listed for its class, attributes, tags. Lines are sorted; two snapshots are compared as whole strings. The short label in reports (`31 entries/8336 chars/f75179f4`) is for reading only and decides nothing.
+
+| Class (IsA) | Properties in the snapshot |
+|---|---|
+| every instance | path (hierarchy), Name, ClassName, attributes (sorted), CollectionService tags (sorted) |
+| BasePart | CFrame (position and rotation), Size, Color, Material, Transparency, Reflectance, Anchored, CanCollide, CanTouch, CanQuery, Massless |
+| Part / MeshPart | Shape / MeshId, TextureID |
+| Attachment | CFrame |
+| JointInstance (Weld, Motor6D, ...) | Part0, Part1, C0, C1, Enabled |
+| WeldConstraint, NoCollisionConstraint | Part0, Part1, Enabled |
+| Constraint (RigidConstraint, Rope, Hinge, ...) | Attachment0, Attachment1, Enabled |
+| Model | PrimaryPart |
+| Light / PointLight / SpotLight | Brightness, Color, Enabled, Shadows / Range / Range, Angle |
+| ParticleEmitter | Rate, Enabled, Texture |
+| ValueBase, Decal, SpecialMesh, SurfaceGui, TextLabel | Value / Texture, Transparency / MeshId, TextureId, Scale / Face, Enabled / Text |
+
+Instance references are written as paths inside the root, or `EXTERNAL:<full name>` when they point outside. A listed property that cannot be read is written as `!unreadable`, not skipped.
+**Limitations (documented, not hidden):** properties not in the table are not compared (for example SurfaceGui layout, Script source, the geometry behind a MeshId, SurfaceAppearance maps, class-specific Constraint settings such as limits); numbers are compared to 4 decimals; Position is covered through CFrame.
+
+Self-test (`shared.LP_BUILDER_TEST = "snapshot_selftest"`; works on off-tree clones of `Dumbbells_v1` and `Workspace.Showcase` plus a synthetic fixture with Attachment, Weld, WeldConstraint, Motor6D and RigidConstraint; builds nothing): `SELFTEST PASSED - snapshot: 78/78 cases`.
+- Identical: same instance twice; a fresh clone (3 sources).
+- Detected on all three sources: Color, Material, Transparency +0.01, Reflectance +0.01, CFrame moved 0.001 stud, CFrame rotated 0.1 degree, Size, Anchored, CanCollide, CanTouch, CanQuery, Massless, attribute added, tag added, instance added, instance deleted, instance renamed, instance reparented, WeldConstraint added, Motor6D added, RigidConstraint added.
+- Detected on the fixture (v1 and the old showcase contain no such instances, so those 16 cases print SKIP there): Attachment moved, WeldConstraint disabled, Weld C0 changed, Weld Part1 retargeted, Motor6D C1 changed, RigidConstraint disabled, Model.PrimaryPart cleared, attribute value changed.
+- The originals were compared before and after the self-test: unchanged. Run time 0.2 s.
+
+### 10.2 Joint validation - explicit allowlist - TESTED
+`Families.Dumbbell.AllowedJointClasses = { "Weld", "WeldConstraint" }` (exact class, no subclasses).
+- Every descendant that is a `JointInstance`, a `Constraint`, a `WeldConstraint` or a `NoCollisionConstraint` is examined.
+- Not on the allowlist -> FAIL `unsupported joint/constraint class(es): ...`, and it never counts as a connection in the weld graph.
+- On the allowlist: both parts must exist, be BaseParts, differ, and be inside the model (else `joint(s) with a missing or outside part`); `Enabled` must be true (else `disabled joint(s)`).
+- Every BasePart must be reached from `Handle` through allowed, enabled, in-model joints.
+- Motor6D and RigidConstraint are rigid but unused in a dumbbell; they stay off the list until an asset needs them. Physical constraints (rope, hinge, spring, ...) can never pass.
+
+`defects` mode now also injects 2 Motor6D, 1 RigidConstraint, 1 RopeConstraint, 1 HingeConstraint, a part joined to nothing, and a part joined only by a Motor6D:
+```
+FAIL  3 PowerCore   parts= 63 graph=59/63 joints(bad/off)=1/1 grip=false sleeve=1 ... emit=2(10/s,off 1) lights=3(bad 1) ... hold=9.00/-1.00
+       - Grip is not at the handle centre
+       - 4 part(s) not connected to the handle through enabled welds
+       - 1 joint(s) with a missing or outside part
+       - 1 disabled joint(s)
+       - unsupported joint/constraint class(es): HingeConstraint x1, Motor6D x2, RigidConstraint x1, RopeConstraint x1 (allowed: Weld, WeldConstraint)
+       - 1 emitter(s) disabled or with rate 0
+       - 3 lights over 2
+       - 1 light(s) of the wrong class, with shadows, or over range/brightness limits
+       - 1 part(s) inside the grip zone
+       - HoldScale 9 not a number in 0.5-1.5
+       - HoldOffset wide not a number within +-0.5
+```
+The 4 unreachable parts are: the part whose weld was disabled, the impostor sleeve, the orphan, and the Motor6D-only part. Normal run afterwards: PASS x10, `graph=n/n`, `joints(bad/off)=0/0`.
+
+### 10.3 Builder failure paths - TESTED (each row executed in Studio, Edit mode)
+Rollback now runs every step even if an earlier one fails, never destroys a previous container, and prints the exact manual recovery when it cannot verify the restore. Backup names: a suffix whose name already exists is never reused; another suffix is drawn (8 attempts, then `SWAP FAILED - no free backup name`, nothing changed - that last branch is **Code reviewed only, NOT TESTED**).
+
+| Test mode | First line | Old `Dumbbells_v2` instance survived | Old `Showcase_v2` instance survived | Canonical names restored | Backup objects left | Manual recovery |
+|---|---|---|---|---|---|---|
+| `swap_error_after_folder` | `SWAP FAILED / ROLLED BACK` (stage `install Dumbbells_v2`) | yes, 10 models | yes | yes (same instances) | none | no |
+| `swap_error_after_showcase` | `SWAP FAILED / ROLLED BACK` (stage `install Showcase_v2`) | yes | yes | yes | none | no |
+| `verify_fail` (a model removed from the installed folder; real assertion `new folder holds 9 models, want 10`) | `SWAP FAILED / ROLLED BACK` (stage `verify`) | yes | yes | yes | none | no |
+| `rollback_fail` (swap error, then both name restores forced to fail) | `SWAP FAILED / ROLLED BACK (INCOMPLETE - manual check needed)` | yes, as `Dumbbells_v2__backup_69be7c59`, 10 models | yes, as `Showcase_v2__backup_69be7c59`, 3854 descendants | **no** | the two previous containers under their backup names | **yes** - the report printed `rename ...Dumbbells_v2__backup_69be7c59 to Dumbbells_v2` and `rename Workspace.Showcase_v2__backup_69be7c59 to Showcase_v2`; done by hand in the test, after which both canonical names pointed at the old instances and no backup was left |
+| `backup_collision` (a container `Dumbbells_v2__backup_QCTEST00` created first; first suffix forced to `QCTEST00`) | `APPLIED` + `backup name collision ... existing container left alone, another suffix chosen` + stale-backup WARNING | replaced after verification (normal apply) | replaced after verification | n/a - new containers are canonical | only the pre-existing dummy, untouched (removed by the test that created it) | no |
+
+`Dumbbells_v1` 10 models and `Workspace.Showcase` 112 descendants after all runs; full-snapshot comparison PASS in every run that reached it. The rows of section 9.1 (config missing, validation, defects, build error) still hold; `defects` was re-run in this pass.
+
+### 10.4 DisplayAnimator stress test - MEASURED (script cost), with conditions
+Method: Play, 1 player, client side. Simulated "pet" models created in Workspace on the client: 12 parts each, anchored root tagged `LPDisplay`, 2 parts tagged `LPPulse`, 1 hub with `SpinWeld` tagged `LPSpin` carrying 2 parts - 4 registry entries and about 3 updates per Heartbeat per model. Placed 40-60 studs from the camera. Each row: wait 6.5 s (one rescan), then the mean of 6 one-second samples of the animator's own stats. Rendering was throttled (300 ms per frame, Studio minimised); Heartbeat ran at about 13 /s, so nearly every Heartbeat also ran the 20 Hz pulse pass - a worst case per Heartbeat. **Frame rate: NOT MEASURED.** New stat for this test: `RescanMsLast` / `RescanMsMax`.
+
+| Simulated models | Registered (expected) | Active d/s/p | Updates per Heartbeat | Avg ms per Heartbeat | Max ms | Cull pass ms | Pulse pass ms | Rescan ms (last) |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 10 (the 10 showcase shells) | 0/0/0 | 0 | 0.003 | 0.16 | 0.03 | 0.000 | 0.14 |
+| 10 | 50 (50) | 10/10/20 | 25 | 0.38 | 1.2 | 0.08 | 0.04 | 0.13 |
+| 50 | 210 (210) | 50/50/100 | 129 | 2.09 | 5.6 | 0.32 | 0.18 | 0.52 |
+| 100 | 410 (410) | 100/100/200 | 252 | 5.02 | 14.0 | 0.88 | 0.51 | 0.75 |
+| 250 | 1010 (1010) | 250/250/500 | 744 | 16.9 | 27.8 | 2.88 | 2.05 | 0.83 (max seen 4.89) |
+| 250, created 600 studs away (beyond the 220-stud cull) | 1010 | 0/0/0 | 0 | 0.27 | 4.75 | 2.17 | 0.001 | 3.23 |
+| after removal | 10 | 0/0/0 | 0 | 0.012 | 0.29 | 0.08 | 0.001 | 0.14 |
+| after 3 more create-250 / destroy cycles | 10 | 0/0/0 | 0 | 0.009 | 0.24 | 0.05 | 0.001 | 0.16 |
+
+- Duplicate registration: none - Registered equalled baseline + 4 x models at every scale. Entries left after removal: none (back to the baseline 10 each time). `RunningCopies` 1 throughout.
+- Memory trend: `Stats:GetMemoryUsageMbForTag` LuaHeap 855.0 -> 851.2 -> 845.8 -> 846.5 -> 847.0 -> 843.4 (after removal) -> 830.8 (after churn) MB; Instances 113.8 -> 114.1 -> 114.3 -> 115.3 MB. No growth attributable to the registry; the tag covers the whole Studio client, so this is a coarse reading, not a leak proof.
+- Cost is close to linear: about 0.04-0.07 ms per simulated model per Heartbeat, dominated by the root CFrame write and the spin-weld write (each moves an assembly).
+- Rescan: 0.13 ms at 50 entries, about 0.5-0.8 ms at 210-410, up to 4.9 ms at 1010, once per 5 s. **Kept**: inside the proposed budget below it stays under 1 ms once per 5 s and it never produced a wrong registry state. It should be reconsidered (or made incremental) before more than about 100 animated models are ever active on one client.
+- A first "beyond cull" attempt moved existing models with `PivotTo`; the animator wrote their rest pose back, so they never left. That attempt was discarded and replaced by the "created 600 studs away" row. It shows a real property of `LPDisplay`: it owns the root CFrame of an anchored display model and is **not suitable as-is for a pet that moves** (BUG-030).
+- Not tested: server-replicated models at these counts (earlier stream test used the 10 showcase models), a phone, an unthrottled client.
+
+**Library size is not the active count.** 100 pet species in the asset library says nothing about how many pets are animated at once. Proposed active budget (proposal, recorded in `AssetValidationConfig.ActiveBudgets`, enforced by nothing yet): per player 3 following + 5 farm display = 8 active pets; per server 5 players x 8 = 40; per client a target of 25 tag-animated models inside the cull distance and a ceiling of 50. Reason: 50 simulated models cost 2.1 ms per Heartbeat in the worst-case condition above, 100 cost 5.0 ms. Whether 2 ms is acceptable on a phone is unknown until frame rate is measured.
+
+### 10.5 Egg / Pet proposal budgets (config only)
+Revised to the reviewer's starting targets. Status stays `PROPOSAL`; no egg or pet exists; nothing was measured on an asset; no builder reads these blocks.
+
+| Per-asset limit | Egg | Pet |
+|---|---|---|
+| Parts: target / maximum | 1-15 / 30 | 1-20 / 30 |
+| Emitters, maximum | 2 | 1 |
+| Particle rate for the whole asset: target / maximum | 10 / 20 per second | 4 / 8 per second |
+| Lights | 0-1 | 0-1 |
+| Allowed joints | Weld, WeldConstraint | Weld, WeldConstraint (to be revisited if pets get a skeleton) |
+
+Kept apart from the per-asset limits, in `ActiveBudgets` (also `PROPOSAL`): per-player active pets 8 (3 following + 5 farm display); per-server active pets 40; per-client animated models target 25 / max 50; total VFX per player 104 particles per second (one held item 40 + 8 pets x 8) and 4 lights, per server 520 and 20. The VFX totals are arithmetic from the per-asset maxima, not measurements.
+
+### 10.6 Still open after this pass
+Frame rate **NOT MEASURED** (BUG-017) and the new capture set **NOT DONE** (BUG-028): the Studio window was minimised for the whole pass. Mobile, layered clothing and catalogue accessories **NOT TESTED**. Owner approval: none - status **PROTOTYPE**.

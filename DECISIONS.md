@@ -35,4 +35,31 @@ Rejected: one generic limit set for all families (a pet and a dumbbell have diff
 Status: accepted for dumbbells; Egg / Pet numbers are open for review.
 
 ## D-018 Held size and lift pose are a design decision for the owner (2026-12-06, open)
-Measured in the QC gate: at `HoldScale` 1.0 the idle carry is clean on every body tested; curl-type lift poses clip on every body; extended-arm lifts (front raise with abduction, side raise, overhead press) are clean. Options: (a) keep 1.0 and specify the training animation as an extended-arm lift family; (b) shrink the item during curls; (c) accept clipping. Claude Code recommends (a); nothing was changed. Status: open - owner decides (BUG-016, BUG-027).
+Measured in the QC gate (static poses, ten tiers x six bodies, `HoldScale` 1.0):
+
+| Pose | Result |
+|---|---|
+| Idle carry; idle with 15 degrees abduction | clean 60/60 |
+| Front raise **with** 15 degrees abduction | tested clean 60/60 |
+| Side raise | tested clean 60/60 |
+| Overhead press | tested clean 60/60 |
+| Front raise **without** abduction | not universally clean - 57/60 |
+| Half press | some collisions - 55/60 |
+| Curl (all variants, wrist turned or not) | collision detected on every body |
+
+Options: (a) keep `HoldScale` 1.0 and build the training animation from the three poses that tested clean, checking every new key pose and the motion between poses with the same overlap test; (b) shrink the item during curls; (c) accept clipping.
+Recommendation (Claude Code, and the reviewer after `f84bf73`): (a). "Extended arm" alone is **not** a guarantee - two extended-arm poses above are not clean.
+Nothing was changed: `HoldScale` / `HoldOffset` values are as before and no training animation exists.
+Status: **open** until the owner explicitly approves the design (BUG-016, BUG-027).
+
+## D-019 Dumbbell joints are restricted to an explicit allowlist (2026-12-06)
+Decision: `Families.Dumbbell.AllowedJointClasses = { "Weld", "WeldConstraint" }`; any other JointInstance / Constraint / NoCollisionConstraint in a dumbbell fails validation and never counts as a connection.
+Why: the reviewer asked that unknown joints not be ignored. Motor6D and RigidConstraint are rigid but unused; keeping them off the list means a stray animated or physical joint is always reported. To add a class later, add it to the config and decide how it enters the weld graph.
+Status: accepted.
+
+## D-020 snapshot() compares canonical text, not a hash (2026-12-06)
+Decision: the "previous generation untouched" proof is a sorted, per-instance text record (path, class, listed properties, attributes, tags) compared as a whole string. Properties outside the listed set are a documented limitation (`DUMBBELLS_V2.md` 10.1).
+Status: accepted.
+
+## D-021 Active-pet budget is separate from the per-asset budget (2026-12-06, proposal)
+`AssetValidationConfig.ActiveBudgets` proposes 8 active pets per player, 40 per server, 25 (max 50) tag-animated models per client, based on the animator stress test on a render-throttled client. Not enforced by any system; to be re-measured at a real frame rate before pets are built. Status: open.

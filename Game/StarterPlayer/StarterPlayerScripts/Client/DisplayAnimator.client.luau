@@ -170,6 +170,7 @@ local runningCopies = ((shared :: any).LPDisplayAnimatorCopies or 0) + 1;
 (shared :: any).LPDisplayAnimatorCopies = runningCopies
 local statFrames, statMs, statMaxMs, statUpdates, statClock = 0, 0, 0, 0, os.clock()
 local statCullMs, statCullPasses, statPulseMs, statPulsePasses = 0, 0, 0, 0
+local lastRescanMs, maxRescanMs = 0, 0 -- the rescan runs once per RESCAN_INTERVAL, so it is reported on its own
 local function publishStats(now: number)
 	local span = now - statClock
 	script:SetAttribute("ActiveDisplays", #activeDisplays)
@@ -190,6 +191,8 @@ local function publishStats(now: number)
 	script:SetAttribute("PulseMsPerPass", if statPulsePasses > 0 then statPulseMs / statPulsePasses else 0)
 	script:SetAttribute("PulsePassesPerSecond", if span > 0 then statPulsePasses / span else 0)
 	script:SetAttribute("RunningCopies", (shared :: any).LPDisplayAnimatorCopies)
+	script:SetAttribute("RescanMsLast", lastRescanMs)
+	script:SetAttribute("RescanMsMax", maxRescanMs)
 	statFrames, statMs, statMaxMs, statUpdates, statClock = 0, 0, 0, 0, now
 	statCullMs, statCullPasses, statPulseMs, statPulsePasses = 0, 0, 0, 0
 end
@@ -207,7 +210,10 @@ RunService.Heartbeat:Connect(function(dt: number)
 		rescanClock -= CULL_INTERVAL
 		if rescanClock <= 0 then
 			rescanClock = RESCAN_INTERVAL
+			local rescanStarted = os.clock()
 			rescan()
+			lastRescanMs = (os.clock() - rescanStarted) * 1000
+			if lastRescanMs > maxRescanMs then maxRescanMs = lastRescanMs end
 		end
 		cull()
 		statCullMs += (os.clock() - started) * 1000

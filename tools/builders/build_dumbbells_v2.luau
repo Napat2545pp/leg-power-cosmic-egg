@@ -553,11 +553,17 @@ local TIERS = {
 }
 
 ---------------------------------------------------------------- test hook
--- Safe failure tests (Documentation/DUMBBELLS_V2.md section 9.2). Set in the command bar before running:
---   shared.LP_BUILDER_TEST = "validation"   one model is reported as failing
---   shared.LP_BUILDER_TEST = "defects"      one model gets a real defect per validation rule
---   shared.LP_BUILDER_TEST = "build_error"  error() inside a tier function
---   shared.LP_BUILDER_TEST = "swap_error"   error() after the first new container is installed
+-- Safe tests (Documentation/DUMBBELLS_V2.md sections 9.2 and 10). Set in the command bar before running:
+--   shared.LP_BUILDER_TEST = "snapshot_selftest"          checks snapshot() on clones; builds nothing
+--   shared.LP_BUILDER_TEST = "validation"                 one model is reported as failing
+--   shared.LP_BUILDER_TEST = "defects"                    one model gets a real defect per validation rule
+--   shared.LP_BUILDER_TEST = "build_error"                error() inside a tier function
+--   shared.LP_BUILDER_TEST = "swap_error_after_folder"    error() after the new Dumbbells_v2 is installed ("swap_error" = same)
+--   shared.LP_BUILDER_TEST = "swap_error_after_showcase"  error() after the new Showcase_v2 is installed
+--   shared.LP_BUILDER_TEST = "verify_fail"                a model is removed from the installed folder; verification must fail
+--   shared.LP_BUILDER_TEST = "rollback_fail"              swap error, then the name restore is made to fail
+--   shared.LP_BUILDER_TEST = "backup_collision"           first backup suffix is forced to QCTEST00 (create that container first);
+--                                                         this mode ends in APPLIED if everything else is healthy
 -- The flag is read once and cleared, so a forgotten flag cannot affect the next run.
 local TEST: string? = shared.LP_BUILDER_TEST
 shared.LP_BUILDER_TEST = nil
@@ -604,6 +610,8 @@ local function validate(model: Model, tier: number)
 	local anchored, collide, inGrip, sleeves, badSleeve = 0, 0, 0, 0, 0
 	local badLight, offEmitter, badJoint, disabledJoint = 0, 0, 0, 0
 	local allParts, neighbours = {}, {}
+	local unsupported, allowedJoint = {}, {}
+	for _, class in LIMITS.AllowedJointClasses do allowedJoint[class] = true end
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			parts += 1
@@ -625,17 +633,22 @@ local function validate(model: Model, tier: number)
 					inGrip += 1
 				end
 			end
-		elseif d:IsA("WeldConstraint") or d:IsA("Weld") then
-			local a, b = d.Part0, d.Part1
-			if not (a and b and a:IsDescendantOf(model) and b:IsDescendantOf(model)) then
-				badJoint += 1
-			elseif not d.Enabled then
-				disabledJoint += 1
+		elseif d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("WeldConstraint") or d:IsA("NoCollisionConstraint") then
+			-- explicit allowlist (exact class, no subclasses). Anything else is a FAIL and never counts as a connection.
+			if not allowedJoint[d.ClassName] then
+				unsupported[d.ClassName] = (unsupported[d.ClassName] or 0) + 1
 			else
-				neighbours[a] = neighbours[a] or {}
-				neighbours[b] = neighbours[b] or {}
-				table.insert(neighbours[a], b)
-				table.insert(neighbours[b], a)
+				local a, b = d.Part0, d.Part1
+				if not (a and b and a:IsA("BasePart") and b:IsA("BasePart") and a ~= b and a:IsDescendantOf(model) and b:IsDescendantOf(model)) then
+					badJoint += 1
+				elseif not d.Enabled then
+					disabledJoint += 1
+				else
+					neighbours[a] = neighbours[a] or {}
+					neighbours[b] = neighbours[b] or {}
+					table.insert(neighbours[a], b)
+					table.insert(neighbours[b], a)
+				end
 			end
 		elseif d:IsA("ParticleEmitter") then
 			emitters += 1
@@ -664,11 +677,15 @@ local function validate(model: Model, tier: number)
 	end
 	local unreachable = parts - reached
 
+	local unsupportedList = {}
+	for class, n in unsupported do table.insert(unsupportedList, class .. " x" .. n) end
+	table.sort(unsupportedList)
 	local size = model:GetExtentsSize()
 	local holdScale, holdOffset = model:GetAttribute("HoldScale"), model:GetAttribute("HoldOffset")
 	check(unreachable == 0, unreachable .. " part(s) not connected to the handle through enabled welds")
 	check(badJoint == 0, badJoint .. " joint(s) with a missing or outside part")
 	check(disabledJoint == 0, disabledJoint .. " disabled joint(s)")
+	check(#unsupportedList == 0, "unsupported joint/constraint class(es): " .. table.concat(unsupportedList, ", ") .. " (allowed: " .. table.concat(LIMITS.AllowedJointClasses, ", ") .. ")")
 	check(anchored == 0 or SHARED.AllowAnchoredParts, anchored .. " anchored part(s) in the asset")
 	check(collide == 0 or SHARED.AllowCollision, collide .. " part(s) with collision/query/touch on or not massless")
 	check(parts >= LIMITS.MinParts and parts <= LIMITS.MaxParts, "part count " .. parts .. " outside " .. LIMITS.MinParts .. "-" .. LIMITS.MaxParts)
@@ -695,19 +712,120 @@ local function validate(model: Model, tier: number)
 	return #fails == 0, line
 end
 
--- fingerprint of a container that must not change: count, names, classes, part placement
-local function snapshot(inst: Instance?): string
-	if not inst then return "missing" end
-	local n, acc = 0, 0
-	for _, d in inst:GetDescendants() do
-		n += 1
-		acc = (acc * 31 + #d.Name * 7 + #d.ClassName) % 2147483647
-		if d:IsA("BasePart") then
-			local p, s = d.Position, d.Size
-			acc = (acc + math.floor((p.X + p.Y * 3 + p.Z * 5 + s.X * 7 + s.Y * 11 + s.Z * 13) * 100)) % 2147483647
+-- Canonical snapshot of a container that must not change.
+-- One text line per instance (the root included): path from the root, class, then every property listed
+-- below for its class, attributes and tags. Lines are sorted, so the result does not depend on child order.
+-- Two snapshots are compared as whole strings - no hash stands in for the data.
+-- Detected: property change, added / deleted instance, rename, reparent (the path changes).
+-- NOT covered (limitation, by design): properties not listed below (for example SurfaceGui layout, Script
+-- source, mesh geometry behind a MeshId, SurfaceAppearance maps); numbers are compared to 4 decimals.
+-- A listed property that cannot be read is written as "!unreadable", never skipped silently.
+local function snapNum(x: number): string
+	local s = string.format("%.4f", x)
+	return if s == "-0.0000" then "0.0000" else s
+end
+local function snapValue(v: any): string
+	local t = typeof(v)
+	if t == "number" then
+		return snapNum(v)
+	elseif t == "Vector3" then
+		return snapNum(v.X) .. "," .. snapNum(v.Y) .. "," .. snapNum(v.Z)
+	elseif t == "CFrame" then
+		local c = { v:GetComponents() }
+		for i, n in c do c[i] = snapNum(n) end
+		return table.concat(c, ",")
+	elseif t == "Color3" then
+		return "#" .. v:ToHex()
+	else
+		return t .. ":" .. tostring(v) -- string, boolean, EnumItem, nil, other value types
+	end
+end
+
+local SNAP_PROPS = { -- class (IsA) -> properties
+	{ "BasePart", { "CFrame", "Size", "Color", "Material", "Transparency", "Reflectance", "Anchored", "CanCollide", "CanTouch", "CanQuery", "Massless" } },
+	{ "Part", { "Shape" } },
+	{ "MeshPart", { "MeshId", "TextureID" } },
+	{ "Attachment", { "CFrame" } },
+	{ "JointInstance", { "Part0", "Part1", "C0", "C1", "Enabled" } }, -- Weld, Motor6D, Motor, ...
+	{ "WeldConstraint", { "Part0", "Part1", "Enabled" } },
+	{ "NoCollisionConstraint", { "Part0", "Part1", "Enabled" } },
+	{ "Constraint", { "Attachment0", "Attachment1", "Enabled" } }, -- RigidConstraint, Rope, Hinge, ...
+	{ "Model", { "PrimaryPart" } },
+	{ "Light", { "Brightness", "Color", "Enabled", "Shadows" } },
+	{ "PointLight", { "Range" } },
+	{ "SpotLight", { "Range", "Angle" } },
+	{ "ParticleEmitter", { "Rate", "Enabled", "Texture" } },
+	{ "ValueBase", { "Value" } },
+	{ "Decal", { "Texture", "Transparency" } },
+	{ "SpecialMesh", { "MeshId", "TextureId", "Scale" } },
+	{ "SurfaceGui", { "Face", "Enabled" } },
+	{ "TextLabel", { "Text" } },
+}
+
+local function snapshot(root: Instance?): string
+	if not root then return "missing" end
+	local paths = { [root] = "." }
+	local order = { root }
+	local function walk(inst: Instance)
+		for _, c in inst:GetChildren() do
+			paths[c] = paths[inst] .. "/" .. c.Name
+			table.insert(order, c)
+			walk(c)
 		end
 	end
-	return n .. ":" .. acc
+	walk(root)
+	local function ref(v: any): string
+		if v == nil then return "nil" end
+		return paths[v] or ("EXTERNAL:" .. v:GetFullName())
+	end
+	local lines = table.create(#order)
+	for i, inst in order do
+		local out = { paths[inst], "<" .. inst.ClassName .. ">" }
+		for _, entry in SNAP_PROPS do
+			if inst:IsA(entry[1]) then
+				for _, prop in entry[2] do
+					local ok, v = pcall(function() return (inst :: any)[prop] end)
+					local text = if not ok then "!unreadable" elseif typeof(v) == "Instance" or v == nil then ref(v) else snapValue(v)
+					table.insert(out, prop .. "=" .. text)
+				end
+			end
+		end
+		local attrs = {}
+		for k, v in inst:GetAttributes() do table.insert(attrs, k .. "=" .. snapValue(v)) end
+		table.sort(attrs)
+		if #attrs > 0 then table.insert(out, "@{" .. table.concat(attrs, ";") .. "}") end
+		local tags = CollectionService:GetTags(inst)
+		table.sort(tags)
+		if #tags > 0 then table.insert(out, "#{" .. table.concat(tags, ";") .. "}") end
+		lines[i] = table.concat(out, " ")
+	end
+	table.sort(lines)
+	return table.concat(lines, "\n")
+end
+
+-- short label for reports only; equality is always decided on the full snapshot text
+local function snapInfo(s: string): string
+	if s == "missing" then return "missing" end
+	local n, sum = 1, 0
+	for i = 1, #s do
+		local b = string.byte(s, i)
+		if b == 10 then n += 1 end
+		sum = (sum * 33 + b) % 4294967296
+	end
+	return string.format("%d entries/%d chars/%08x", n, #s, sum)
+end
+
+-- first lines that differ between two snapshots (for a FAIL report)
+local function snapDiff(a: string, b: string, limit: number): string
+	local inA, out = {}, {}
+	for _, l in string.split(a, "\n") do inA[l] = (inA[l] or 0) + 1 end
+	for _, l in string.split(b, "\n") do
+		if inA[l] and inA[l] > 0 then inA[l] -= 1 elseif #out < limit then table.insert(out, "+ " .. l:sub(1, 160)) end
+	end
+	for l, n in inA do
+		if n > 0 and #out < limit * 2 then table.insert(out, "- " .. l:sub(1, 160)) end
+	end
+	return table.concat(out, "\n         ")
 end
 
 ---------------------------------------------------------------- transactional build
@@ -723,6 +841,89 @@ if not equipment:FindFirstChild("Dumbbells_v1") then
 	return finish("BUILD FAILED - Dumbbells_v1 backup is missing; refusing to run. Nothing was built or changed.")
 end
 local v1Before, showV1Before = snapshot(equipment.Dumbbells_v1), snapshot(workspace:FindFirstChild("Showcase"))
+
+if TEST == "snapshot_selftest" then
+	-- Works on off-tree CLONES of Dumbbells_v1 and Workspace.Showcase; the originals are only read.
+	local results, passed, total = {}, 0, 0
+	local function case(label: string, ok: boolean)
+		total += 1
+		if ok then passed += 1 end
+		table.insert(results, (ok and "PASS " or "FAIL ") .. label)
+	end
+	-- synthetic fixture (never parented to the DataModel) so the joint and attachment properties are exercised too
+	local fixture = Instance.new("Folder")
+	fixture.Name = "SnapshotFixture"
+	do
+		local m = Instance.new("Model"); m.Name = "A"; m.Parent = fixture
+		local m2 = Instance.new("Model"); m2.Name = "B"; m2.Parent = fixture
+		local p0 = Instance.new("Part"); p0.Name = "Root"; p0.Parent = m; m.PrimaryPart = p0
+		local p1 = Instance.new("Part"); p1.Name = "Hub"; p1.CFrame = CFrame.new(1, 0, 0); p1.Parent = m
+		local p2 = Instance.new("Part"); p2.Name = "Tip"; p2.CFrame = CFrame.new(2, 0, 0); p2.Parent = m2
+		local a = Instance.new("Attachment"); a.Name = "Grip"; a.Parent = p0
+		local w = Instance.new("Weld"); w.Name = "SpinWeld"; w.Part0, w.Part1 = p0, p1; w.C0 = CFrame.new(1, 0, 0); w.Parent = p1
+		local wc = Instance.new("WeldConstraint"); wc.Part0, wc.Part1 = p1, p2; wc.Parent = p2
+		local m6 = Instance.new("Motor6D"); m6.Name = "Joint"; m6.Part0, m6.Part1 = p0, p2; m6.Parent = p0
+		local rc = Instance.new("RigidConstraint"); rc.Attachment0 = a; rc.Parent = p0
+		m:SetAttribute("Tier", 1)
+	end
+	for _, source in { equipment.Dumbbells_v1, workspace:FindFirstChild("Showcase"), fixture } do
+		if not source then continue end
+		local name = source.Name
+		local base = snapshot(source)
+		case(name .. ": same instance twice -> identical", snapshot(source) == base)
+		case(name .. ": fresh clone -> identical", snapshot(source:Clone()) == base)
+		local function mutated(label: string, f: (Instance) -> boolean?)
+			local c = source:Clone()
+			local applicable = f(c)
+			if applicable == false then
+				table.insert(results, "SKIP " .. name .. ": " .. label .. " (no suitable instance in this container)")
+			else
+				case(name .. ": " .. label .. " -> detected", snapshot(c) ~= base)
+			end
+			c:Destroy()
+		end
+		local function firstPart(c: Instance): BasePart? return c:FindFirstChildWhichIsA("BasePart", true) end
+		mutated("Color changed", function(c) local p = firstPart(c); if not p then return false end; p.Color = Color3.new(1 - p.Color.R, p.Color.G, p.Color.B); return true end)
+		mutated("Material changed", function(c) local p = firstPart(c); if not p then return false end; p.Material = if p.Material == Enum.Material.Neon then Enum.Material.Plastic else Enum.Material.Neon; return true end)
+		mutated("Transparency +0.01", function(c) local p = firstPart(c); if not p then return false end; p.Transparency += 0.01; return true end)
+		mutated("Reflectance +0.01", function(c) local p = firstPart(c); if not p then return false end; p.Reflectance += 0.01; return true end)
+		mutated("CFrame moved 0.001 stud", function(c) local p = firstPart(c); if not p then return false end; p.CFrame += Vector3.new(0.001, 0, 0); return true end)
+		mutated("CFrame rotated 0.1 degree", function(c) local p = firstPart(c); if not p then return false end; p.CFrame *= CFrame.Angles(0, math.rad(0.1), 0); return true end)
+		mutated("Size changed", function(c) local p = firstPart(c); if not p then return false end; p.Size += Vector3.new(0.01, 0, 0); return true end)
+		mutated("Anchored flipped", function(c) local p = firstPart(c); if not p then return false end; p.Anchored = not p.Anchored; return true end)
+		mutated("CanCollide flipped", function(c) local p = firstPart(c); if not p then return false end; p.CanCollide = not p.CanCollide; return true end)
+		mutated("CanTouch flipped", function(c) local p = firstPart(c); if not p then return false end; p.CanTouch = not p.CanTouch; return true end)
+		mutated("CanQuery flipped", function(c) local p = firstPart(c); if not p then return false end; p.CanQuery = not p.CanQuery; return true end)
+		mutated("Massless flipped", function(c) local p = firstPart(c); if not p then return false end; p.Massless = not p.Massless; return true end)
+		mutated("attribute added", function(c) c:GetChildren()[1]:SetAttribute("QC", 1); return true end)
+		mutated("tag added", function(c) CollectionService:AddTag(c:GetChildren()[1], "QCTag"); return true end)
+		mutated("instance added", function(c) Instance.new("Folder").Parent = c:GetChildren()[1]; return true end)
+		mutated("instance deleted", function(c) local d = c:GetDescendants(); d[#d]:Destroy(); return true end)
+		mutated("instance renamed", function(c) c:GetChildren()[1].Name ..= "_x"; return true end)
+		mutated("instance reparented", function(c)
+			local kids = c:GetChildren()
+			if #kids < 2 then return false end
+			kids[1].Parent = kids[2]
+			return true
+		end)
+		mutated("Attachment moved", function(c) local a = c:FindFirstChildWhichIsA("Attachment", true); if not a then return false end; a.CFrame += Vector3.new(0, 0.01, 0); return true end)
+		mutated("WeldConstraint disabled", function(c) local w = c:FindFirstChildWhichIsA("WeldConstraint", true); if not w then return false end; w.Enabled = false; return true end)
+		mutated("Weld C0 changed", function(c) local w = c:FindFirstChildWhichIsA("Weld", true); if not w then return false end; w.C0 *= CFrame.new(0, 0.01, 0); return true end)
+		mutated("Weld Part1 retargeted", function(c) local w = c:FindFirstChildWhichIsA("Weld", true); if not w then return false end; w.Part1 = w.Part0; return true end)
+		mutated("Motor6D C1 changed", function(c) local w = c:FindFirstChildWhichIsA("Motor6D", true); if not w then return false end; w.C1 *= CFrame.new(0, 0.01, 0); return true end)
+		mutated("RigidConstraint disabled", function(c) local w = c:FindFirstChildWhichIsA("RigidConstraint", true); if not w then return false end; w.Enabled = false; return true end)
+		mutated("Model.PrimaryPart cleared", function(c) local m = c:FindFirstChildWhichIsA("Model", true); if not (m and m.PrimaryPart) then return false end; m.PrimaryPart = nil; return true end)
+		mutated("attribute value changed", function(c) local m = c:FindFirstChild("A"); if not (m and m:GetAttribute("Tier")) then return false end; m:SetAttribute("Tier", 2); return true end)
+		mutated("WeldConstraint added", function(c) local p = firstPart(c); if not p then return false end; local w = Instance.new("WeldConstraint"); w.Part0 = p; w.Parent = p; return true end)
+		mutated("Motor6D added", function(c) local p = firstPart(c); if not p then return false end; local w = Instance.new("Motor6D"); w.Part0 = p; w.C0 = CFrame.new(1, 2, 3); w.Parent = p; return true end)
+		mutated("RigidConstraint added", function(c) local p = firstPart(c); if not p then return false end; Instance.new("RigidConstraint").Parent = p; return true end)
+		table.insert(results, "INFO " .. name .. ": " .. snapInfo(base))
+	end
+	-- the originals themselves must be exactly as they were
+	case("originals unchanged by the self-test", snapshot(equipment.Dumbbells_v1) == v1Before and snapshot(workspace:FindFirstChild("Showcase")) == showV1Before)
+	for _, r in results do table.insert(report, r) end
+	return finish(string.format("SELFTEST %s - snapshot: %d/%d cases | nothing was built or changed", passed == total and "PASSED" or "FAILED", passed, total))
+end
 
 -- stale backups from an interrupted earlier run are reported, never destroyed
 local stale = {}
@@ -785,6 +986,21 @@ local function buildModels()
 			handlePart.Grip.Position = V3(0, 0.2, 0)
 			current:SetAttribute("HoldScale", 9)
 			current:SetAttribute("HoldOffset", "wide")
+			-- joint rules: unsupported classes and a part with no connection at all
+			local m6 = Instance.new("Motor6D")
+			m6.Part0, m6.Part1 = handlePart, current:FindFirstChild("Collar")
+			m6.Parent = handlePart
+			local rigid = Instance.new("RigidConstraint")
+			rigid.Parent = handlePart
+			local rope = Instance.new("RopeConstraint")
+			rope.Parent = handlePart
+			local hinge = Instance.new("HingeConstraint")
+			hinge.Parent = handlePart
+			P("Orphan", "Block", V3(0.3, 0.3, 0.3), CFrame.new(1.3, 0, 0), rgb(255, 0, 0), M.Plastic) -- outside the grip zone, joined to nothing
+			local onlyMotor = P("MotorOnly", "Block", V3(0.3, 0.3, 0.3), CFrame.new(-1.3, 0, 0), rgb(255, 0, 0), M.Plastic)
+			local m6b = Instance.new("Motor6D") -- an unsupported joint must not count as a connection
+			m6b.Part0, m6b.Part1 = handlePart, onlyMotor
+			m6b.Parent = onlyMotor
 		end
 		local ok, line = validate(current, tier)
 		if not ok then allPass = false end
@@ -930,8 +1146,13 @@ end)
 -- v1 must be untouched; a difference is a validation failure, not a remark
 local v1After, showV1After = snapshot(equipment:FindFirstChild("Dumbbells_v1")), snapshot(workspace:FindFirstChild("Showcase"))
 local v1Same = v1After == v1Before and showV1After == showV1Before
-table.insert(report, string.format("%s untouched: Dumbbells_v1 %s -> %s | Workspace.Showcase %s -> %s", v1Same and "PASS" or "FAIL", v1Before, v1After, showV1Before, showV1After))
-if not v1Same then allPass = false end
+table.insert(report, string.format("%s untouched (full canonical snapshot compared): Dumbbells_v1 %s -> %s | Workspace.Showcase %s -> %s", v1Same and "PASS" or "FAIL",
+	snapInfo(v1Before), snapInfo(v1After), snapInfo(showV1Before), snapInfo(showV1After)))
+if not v1Same then
+	allPass = false
+	if v1After ~= v1Before then table.insert(report, "       Dumbbells_v1 differences:\n         " .. snapDiff(v1Before, v1After, 5)) end
+	if showV1After ~= showV1Before then table.insert(report, "       Workspace.Showcase differences:\n         " .. snapDiff(showV1Before, showV1After, 5)) end
+end
 if #stale > 0 then
 	table.insert(report, "WARNING stale backup container(s) found and left alone - inspect and remove by hand: " .. table.concat(stale, ", "))
 end
@@ -957,9 +1178,30 @@ end
 
 ---------------------------------------------------------------- swap (no yields from here to the verdict)
 local newShow = assert(tempShow)
-local uid = HttpService:GenerateGUID(false):gsub("-", ""):sub(1, 8)
 local oldFolder = equipment:FindFirstChild("Dumbbells_v2")
 local oldShow = workspace:FindFirstChild("Showcase_v2")
+
+-- backup names: unique suffix, and never a name that already exists (an existing container is left alone)
+local uid: string? = nil
+local collisions = {}
+for attempt = 1, 8 do
+	local candidate = HttpService:GenerateGUID(false):gsub("-", ""):sub(1, 8)
+	if TEST == "backup_collision" and attempt == 1 then candidate = "QCTEST00" end
+	if equipment:FindFirstChild("Dumbbells_v2__backup_" .. candidate) or workspace:FindFirstChild("Showcase_v2__backup_" .. candidate) then
+		table.insert(collisions, candidate)
+	else
+		uid = candidate
+		break
+	end
+end
+if #collisions > 0 then
+	table.insert(report, "backup name collision with existing container(s) for suffix " .. table.concat(collisions, ", ") .. " - existing container left alone, another suffix chosen")
+end
+if not uid then
+	discardNew()
+	table.insert(report, previousState())
+	return finish("SWAP FAILED - no free backup name after 8 attempts | nothing was swapped, previous version untouched")
+end
 local backupFolderName, backupShowName = "Dumbbells_v2__backup_" .. uid, "Showcase_v2__backup_" .. uid
 
 local stage = "rename previous"
@@ -968,16 +1210,18 @@ local okSwap, swapErr = pcall(function()
 	if oldShow then oldShow.Name = backupShowName end
 	stage = "install Dumbbells_v2"
 	tempFolder.Parent = equipment
-	if TEST == "swap_error" then error("forced swap error (test hook)") end
+	if TEST == "swap_error" or TEST == "swap_error_after_folder" or TEST == "rollback_fail" then error("forced swap error after Dumbbells_v2 install (test hook)") end
 	stage = "install Showcase_v2"
 	newShow.Parent = workspace
+	if TEST == "swap_error_after_showcase" then error("forced swap error after Showcase_v2 install (test hook)") end
 	stage = "verify"
+	if TEST == "verify_fail" then tempFolder:FindFirstChild(TIERS[10][1]):Destroy() end -- a real defect; the assertions below must catch it
 	local nFolder, nShow = 0, 0
 	for _, c in equipment:GetChildren() do if c.Name == "Dumbbells_v2" then nFolder += 1 end end
 	for _, c in workspace:GetChildren() do if c.Name == "Showcase_v2" then nShow += 1 end end
 	assert(equipment:FindFirstChild("Dumbbells_v2") == tempFolder and nFolder == 1, "canonical Dumbbells_v2 is not the new folder")
 	assert(workspace:FindFirstChild("Showcase_v2") == newShow and nShow == 1, "canonical Showcase_v2 is not the new showcase")
-	assert(#tempFolder:GetChildren() == LIMITS.ExpectedCount, "new folder lost models")
+	assert(#tempFolder:GetChildren() == LIMITS.ExpectedCount, "new folder holds " .. #tempFolder:GetChildren() .. " models, want " .. LIMITS.ExpectedCount)
 	for _, t in TIERS do
 		local m = tempFolder:FindFirstChild(t[1])
 		assert(m and m:IsA("Model") and m.PrimaryPart ~= nil, t[1] .. " missing after install")
@@ -994,16 +1238,37 @@ if okSwap then
 	return finish("APPLIED - Dumbbells_v2 and Showcase_v2 replaced")
 end
 
--- rollback: remove the new containers first, then give the previous ones their names back
-local okRollback, rollbackErr = pcall(function()
-	tempFolder:Destroy()
-	newShow:Destroy()
+-- rollback: every step runs even if an earlier one failed. The previous containers are never destroyed here.
+local problems = {}
+local function step(label: string, f: () -> ())
+	local ok, e = pcall(f)
+	if not ok then table.insert(problems, label .. ": " .. tostring(e)) end
+end
+step("remove new Dumbbells_v2", function() tempFolder:Destroy() end)
+step("remove new Showcase_v2", function() newShow:Destroy() end)
+step("restore previous Dumbbells_v2 name", function()
+	if TEST == "rollback_fail" then error("forced rollback failure (test hook)") end
 	if oldFolder then oldFolder.Name = "Dumbbells_v2" end
+end)
+step("restore previous Showcase_v2 name", function()
+	if TEST == "rollback_fail" then error("forced rollback failure (test hook)") end
 	if oldShow then oldShow.Name = "Showcase_v2" end
-	assert(equipment:FindFirstChild("Dumbbells_v2") == oldFolder, "previous Dumbbells_v2 not restored")
-	assert(workspace:FindFirstChild("Showcase_v2") == oldShow, "previous Showcase_v2 not restored")
+end)
+step("verify restored references", function()
+	assert(equipment:FindFirstChild("Dumbbells_v2") == oldFolder, "canonical Dumbbells_v2 is not the previous folder")
+	assert(workspace:FindFirstChild("Showcase_v2") == oldShow, "canonical Showcase_v2 is not the previous showcase")
 end)
 table.insert(report, "swap failed at stage '" .. stage .. "': " .. tostring(swapErr))
-table.insert(report, okRollback and ("rollback verified: " .. previousState())
-	or ("ROLLBACK INCOMPLETE: " .. tostring(rollbackErr) .. " | look for " .. backupFolderName .. " and " .. backupShowName .. " - they hold the previous version"))
-return finish("SWAP FAILED / ROLLED BACK" .. (okRollback and "" or " (INCOMPLETE - manual check needed)"))
+if #problems == 0 then
+	table.insert(report, "rollback verified: " .. previousState())
+	return finish("SWAP FAILED / ROLLED BACK")
+end
+table.insert(report, "ROLLBACK INCOMPLETE:\n       - " .. table.concat(problems, "\n       - "))
+table.insert(report, "previous version was NOT destroyed. Manual recovery:")
+if oldFolder and oldFolder.Parent and oldFolder.Name ~= "Dumbbells_v2" then
+	table.insert(report, "       rename " .. oldFolder:GetFullName() .. " to Dumbbells_v2")
+end
+if oldShow and oldShow.Parent and oldShow.Name ~= "Showcase_v2" then
+	table.insert(report, "       rename " .. oldShow:GetFullName() .. " to Showcase_v2")
+end
+return finish("SWAP FAILED / ROLLED BACK (INCOMPLETE - manual check needed)")

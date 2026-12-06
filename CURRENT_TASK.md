@@ -2,7 +2,37 @@
 
 Last updated: 2026-12-06
 
-## Now: Dumbbells V2 — final QC gate before Eggs (third pass). PROTOTYPE. Waiting for owner review. Eggs NOT started.
+## Now: Dumbbells V2 — QC hardening, fourth pass (answers the review of `f84bf73`). PROTOTYPE. Waiting for owner review. Eggs NOT started.
+
+Reviewed state: `f84bf73`, **pushed** to `origin/feature/reference-study`. Record with real outputs: `Documentation/DUMBBELLS_V2.md` §10.
+
+| # | Task | State |
+|---|---|---|
+| 1 | `snapshot()` canonical comparison | **TESTED** - self-test 78/78 (identical when unchanged; property change, add, delete, rename, reparent detected) |
+| 2 | Joint allowlist | **TESTED** - Weld / WeldConstraint only; unsupported classes and disconnected parts reported by name |
+| 3 | Builder failure paths | **TESTED** - after-folder, after-showcase, verification failure, rollback failure (manual recovery verified), backup-name collision. "No free name after 8 attempts" branch: Code reviewed only |
+| 4 | DisplayAnimator stress test | **MEASURED** (script cost, render-throttled client) at 10 / 50 / 100 / 250 models; registry exact; rescan kept |
+| 5 | Egg / Pet proposal budgets | Config only, `PROPOSAL`; per-asset limits separated from active budgets |
+| 6 | BUG-027 / D-018 wording | Done; D-018 open |
+| 7 | Docs and git status | Done; `f84bf73` shown as pushed |
+
+Changed files in this pass (committed with the owner's approval in the commit that contains this note; **not pushed** at the time of writing - a push needs separate approval):
+- Code: `tools/builders/build_dumbbells_v2.luau`, `Game/ReplicatedStorage/Config/AssetValidationConfig.luau`, `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau` (two rescan stats only)
+- Docs: `Documentation/DUMBBELLS_V2.md`, `BUG_REPORT.md`, `DECISIONS.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`
+- Studio (unsaved place): `Dumbbells_v2` / `Showcase_v2` rebuilt by the hardened builder (same geometry), config and animator re-synced. Test models existed only inside a Play session.
+Not touched: DataService, remotes, farm, economy, training, jump, UI, `Dumbbells_v1`, `Workspace.Showcase`. Nothing saved or published. No merge. No egg or pet.
+
+Observed, not done by Claude Code: a local place file `Roblox Map Trian.rbxl` (563 KB, written 2026-12-06 12:20) now sits in the repository folder and the Studio title shows it - the owner saved the place to a file. It is **untracked and was not committed**; whether a place file goes into git is decision D-015 (open). Studio changes made after 12:20 are in the open session only unless the owner saves again.
+
+Still open: frame rate NOT MEASURED (BUG-017), capture set NOT DONE (BUG-028) - both need the Studio window visible; mobile, layered clothing, accessories NOT TESTED; owner decisions BUG-015, BUG-016, D-018.
+
+Waiting on the owner:
+1. Keep the Studio window visible and focused for one short session (BUG-017, BUG-028).
+2. Review the ten tiers; approve / reject. Decide D-018.
+3. Approve the push of this pass (commit already approved). Decide D-015 for the local place file.
+
+---
+## History: Dumbbells V2 — final QC gate before Eggs (third pass) — committed as `f84bf73`, pushed
 
 Previous reviewed state: `a3e2e8c`. Record with real outputs: `Documentation/DUMBBELLS_V2.md` §9.
 
@@ -17,7 +47,7 @@ Previous reviewed state: `a3e2e8c`. Record with real outputs: `Documentation/DUM
 | 7 | Visual review | **NOT DONE** - no model changed; capture set not taken, Studio window minimised (BUG-028) |
 | 8 | Documentation | Done |
 
-Changed files in this pass (committed with the owner's approval in the commit that contains this note; **not pushed** - a push needs separate approval):
+Changed files in that pass (committed as `f84bf73` and pushed with the owner's approval):
 - New: `Game/ReplicatedStorage/Config/AssetValidationConfig.luau`
 - Edited code: `tools/builders/build_dumbbells_v2.luau`, `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau`
 - Edited docs: `Documentation/DUMBBELLS_V2.md`, `DESIGN_STANDARD.md`, `ASSET_MANIFEST.md`, `ANIMATION_MANIFEST.md`, `VFX_MANIFEST.md`, `BUG_REPORT.md`, `DECISIONS.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`
@@ -27,7 +57,7 @@ Not touched: DataService, remotes, farm, economy, training, jump, UI, `Dumbbells
 Waiting on the owner:
 1. Keep the Studio window visible and focused for one short session so frame rate (BUG-017) and the capture set (BUG-028) can be done.
 2. Review the ten tiers; approve / reject. Decide held size (BUG-016) and the lift family (BUG-027).
-3. Approve the push of this pass (commit already approved). Save the place.
+3. (done) Push approved and made: `f84bf73`. Saving the place is still open.
 
 Open bugs for this set: BUG-015 (owner's eye), BUG-016, BUG-017, BUG-023, BUG-024 (partly), BUG-027, BUG-028. Single source: `BUG_REPORT.md`.
 
@@ -81,7 +111,7 @@ Next, in order: fix what the owner rejects → remaining QC (performance with a 
 | Branch | Commit | On GitHub |
 |---|---|---|
 | `main`, `develop` | `fcb5f4e` | yes |
-| `feature/reference-study` (current) | `a3e2e8c` (history: `f8b0884` prototype → `feb5f84` status docs → `a3e2e8c` review fix). The QC-gate pass is one further commit on top (see `git log`), local only until the owner approves a push | `a3e2e8c` is on GitHub (pushed 2026-12-06 with the owner's approval) |
+| `feature/reference-study` (current) | `f84bf73` (history: `f8b0884` prototype → `feb5f84` status docs → `a3e2e8c` review fix → `f84bf73` final QC gate). Fourth-pass changes: one further local commit on top (see `git log`), not pushed at the time of writing | yes - `f84bf73` pushed 2026-12-06 with the owner's approval, verified with `git ls-remote` |
 | `feature/farm-world` | `a06ebf0` | local branch name only; the commit itself is contained in `feature/reference-study` |
 
 Older entries below that say "not pushed" or "uncommitted" describe the moment they were written and are kept as history.

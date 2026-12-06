@@ -13,7 +13,7 @@ One shared world per server, **max 5 players, 5 personal farms**; each farm has 
 
 ## 2. Current phase
 
-Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Phase 2 (Farm World) is paused by the owner. Current activity (2026-12-06): real asset production, starting with Dumbbells V2 — a PROTOTYPE that has now been through the final QC gate (§9, last entry) and is waiting for the owner's review. Eggs have **not** been started.
+Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Phase 2 (Farm World) is paused by the owner. Current activity (2026-12-06): real asset production, starting with Dumbbells V2 — a PROTOTYPE that has been through the final QC gate (`f84bf73`, pushed) and a fourth hardening pass (§9, last entry) and is waiting for the owner's review. Eggs have **not** been started.
 
 How to read status in this file: **Code reviewed** = read only; **TESTED** = ran in Studio, result recorded; **NOT TESTED / NOT MEASURED** = not done; **APPROVED** = owner only (nothing is approved yet).
 
@@ -71,7 +71,7 @@ No script errors in the output.
 - Farm art: farms are grey-box Parts. Hub art (`Workspace.World.MainSpawn`) predates the 5-farm layout and is below the owner's quality bar.
 - Dumbbells: 10 first-pass generated meshes (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`), two off-concept, no VFX/animation/system.
 - Docs requested by the brief and not written: SECURITY_CHECKLIST only (the other six now exist in `Documentation/`).
-- Git (verified 2026-12-06 with `git ls-remote origin`): `main` and `develop` at `fcb5f4e`; `feature/reference-study` at **`a3e2e8c`** (the previous reviewed state: `f8b0884` prototype → `feb5f84` status docs → `a3e2e8c` review fix); the final-QC-gate changes described in §9 are committed on top of `a3e2e8c` with the owner's approval (the commit that contains this line; see `git log`) and are **not pushed** until the owner approves a push (compare with `git ls-remote origin`); all three branches on `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`). `feature/farm-world` (`a06ebf0`) exists only as a local branch name; its commit is inside `feature/reference-study`.
+- Git (verified 2026-12-06 with `git ls-remote origin`): `main` and `develop` at `fcb5f4e`; `feature/reference-study` at **`f84bf73`** on `origin` - **pushed** 2026-12-06 with the owner's approval (history: `f8b0884` prototype → `feb5f84` status docs → `a3e2e8c` review fix → `f84bf73` final QC gate, the last reviewed state). The fourth-pass changes described in §9 "LATEST" are committed on top of `f84bf73` with the owner's approval (the commit that contains this line; see `git log`) and are **not pushed** at the time of writing - a push needs separate approval (compare with `git ls-remote origin`); all three branches on `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`). `feature/farm-world` (`a06ebf0`) exists only as a local branch name; its commit is inside `feature/reference-study`.
 
 ## 7. Untested — please review these with extra care
 
@@ -82,7 +82,7 @@ No script errors in the output.
 
 ## 8. Known bugs
 
-See `BUG_REPORT.md` (BUG-001 … BUG-029; BUG-015..029 are the Dumbbells V2 set and that table is their single source). Highest: BUG-001 Live data untested, BUG-002 place unsaved, BUG-003 MaxPlayers is 30 in place settings.
+See `BUG_REPORT.md` (BUG-001 … BUG-031; BUG-015..031 are the Dumbbells V2 set and that table is their single source). Highest: BUG-001 Live data untested, BUG-002 place unsaved, BUG-003 MaxPlayers is 30 in place settings.
 
 ## 9. Latest changes (2026-12-06)
 
@@ -128,7 +128,7 @@ See `BUG_REPORT.md` (BUG-001 … BUG-029; BUG-015..029 are the Dumbbells V2 set 
 - Bug statuses BUG-015..024: `BUG_REPORT.md` is the single source.
 - Reviewer attention: (a) is 3.2 ms for 352 per-instance updates a reason to batch neon pulses per ring before going further? (b) validation limits live in the builder (`LIMITS`) - should they move to a shared config so eggs and pets reuse them? (c) scale 1.0 means a dumbbell 61-107 % of character height - design opinion wanted. *(a) and (b) are answered in the next entry.*
 
-### LATEST — Final QC gate before Eggs, third pass on 2026-12-06 (committed on top of `a3e2e8c` with the owner's approval; not pushed at the time of writing)
+### Final QC gate before Eggs, third pass on 2026-12-06 (committed as `f84bf73`, **pushed** to `origin/feature/reference-study`)
 Full record with pasted outputs: `Documentation/DUMBBELLS_V2.md` §9. No model geometry, gameplay system, remote, data field or UI changed. No egg or pet exists.
 
 | Task | State | Result |
@@ -144,7 +144,26 @@ Full record with pasted outputs: `Documentation/DUMBBELLS_V2.md` §9. No model g
 
 Claude Code's own assessment: **PROTOTYPE — engineering side ready for owner review; not complete as a QC gate** because frame rate (BUG-017) and the capture set (BUG-028) need the owner's Studio window visible. Not APPROVED.
 
-Reviewer attention: (a) `snapshot()` fingerprint is a rolling hash of names, classes and part placement - enough to prove v1 untouched, or should it include colours/materials? (b) the 5 s `rescan()` in `DisplayAnimator` iterates all tagged instances - acceptable as a safety net at pet scale, or drop it and rely on tag signals only? (c) BUG-027: should the training animation be specified as an extended-arm lift family, or should held scale drop during curls? (d) Egg / Pet numbers in the config are proposals - please challenge them before any egg is built.
+Reviewer attention: (a) `snapshot()` fingerprint is a rolling hash of names, classes and part placement - enough to prove v1 untouched, or should it include colours/materials? (b) the 5 s `rescan()` in `DisplayAnimator` iterates all tagged instances - acceptable as a safety net at pet scale, or drop it and rely on tag signals only? (c) BUG-027: should the training animation be specified as an extended-arm lift family, or should held scale drop during curls? (d) Egg / Pet numbers in the config are proposals - please challenge them before any egg is built. *All four are answered in the next entry.*
+
+### LATEST — QC hardening, fourth pass on 2026-12-06 (answers the review of `f84bf73`; committed on top of it with the owner's approval, not pushed at the time of writing)
+Full record with pasted outputs: `Documentation/DUMBBELLS_V2.md` §10. No model geometry, gameplay system, remote, data field or UI changed. No egg or pet exists. `HoldScale` values unchanged.
+
+| Task | State | Result |
+|---|---|---|
+| 1 `snapshot()` | TESTED | Canonical sorted text per instance (path, class, part / attachment / joint / constraint / light / emitter properties, attributes, tags), compared as a whole string. Self-test 78/78: identical for the same model, detects property change, add, delete, rename, reparent. Limitation documented: unlisted properties are not compared. |
+| 2 Joint validation | TESTED | Allowlist `Weld`, `WeldConstraint` (exact class). Any other JointInstance / Constraint fails with the class named and never counts as a connection. Injected Motor6D x2, RigidConstraint, RopeConstraint, HingeConstraint, an orphan part and a Motor6D-only part: all reported. Normal run PASS ×10. |
+| 3 Failure paths | TESTED (5 new) | Error after folder install, error after showcase install, real verification failure → `SWAP FAILED / ROLLED BACK`, old instances and names intact, no leftovers. Rollback failure → `(INCOMPLETE - manual check needed)`, previous version alive under backup names, exact rename instructions printed and verified by hand. Backup-name collision → existing container left alone, new suffix, `APPLIED`. One branch (no free name after 8 attempts) is Code reviewed only. |
+| 4 Animator stress | MEASURED (script cost, render-throttled client) | 10 / 50 / 100 / 250 simulated 12-part models: 0.38 / 2.09 / 5.02 / 16.9 ms per Heartbeat; registry exact, back to baseline after removal and churn; rescan ≤ 0.8 ms up to 410 entries, 4.9 ms worst at 1010 - kept. Frame rate NOT MEASURED. |
+| 5 Egg / Pet proposals | Config only | Egg 1–15 target / 30 max parts, 2 emitters, 10–20 /s, 0–1 light. Pet 1–20 / 30, 1 emitter, 4–8 /s, 0–1 light. Separate `ActiveBudgets`: 8 active pets per player, 40 per server, 25 (max 50) animated models per client, VFX totals. All `PROPOSAL`. |
+| 6 BUG-027 / D-018 | Docs | Per-pose wording: front raise +15° abduction, side raise, overhead press tested clean; front raise without abduction 57/60; half press 55/60; curls collide. D-018 stays open. |
+| 7 Docs / git status | Done | `f84bf73` shown as pushed everywhere in the latest status; older "not pushed" lines are inside entries marked historical. |
+
+Status: **PROTOTYPE**. Not APPROVED. Still NOT MEASURED: frame rate (BUG-017). Still NOT DONE: new capture set (BUG-028). Still NOT TESTED: mobile, layered clothing, catalogue accessories. Eggs not started.
+
+Note: the owner saved the Studio place to a local file (`Roblox Map Trian.rbxl`, in the repository folder, untracked). It is **not in git**; D-015 (how Studio content reaches git) is still open, so a reviewer still sees scripts and documents only.
+
+Reviewer attention: (a) is the snapshot property table sufficient, or should class-specific Constraint settings be added before eggs use it? (b) `LPDisplay` writes the root CFrame every Heartbeat (BUG-030) - pets that move need a different driver; opinion on design before pets? (c) the active-pet budget rests on a throttled-client measurement - what would you want measured before accepting 8 per player?
 
 ## 10. Important decisions
 
@@ -156,9 +175,9 @@ Full list in `DECISIONS.md`. Ones worth a reviewer's opinion:
 
 ## 11. Recommended next task
 
-Current gate: **Dumbbells V2 final QC gate — waiting for the owner's review. Eggs do not start before that.**
+Current gate: **Dumbbells V2 — QC done as far as it can be without the owner; waiting for the owner's review. Eggs do not start before that.**
 1. Owner, with the Studio window visible and focused: let Claude Code run the frame-rate scenarios A/B/C (closes BUG-017) and take the capture set (closes BUG-028); look at `Workspace.Showcase_v2`; approve or reject per tier; decide BUG-016 (held size) and BUG-027 (lift family).
-2. Owner: approve commit and push of the QC-gate changes; save the place (the models exist only in the open Studio session, PlaceId 0).
+2. Owner: approve the push of the fourth-pass commit (`f84bf73` is already pushed); decide D-018; save the place (the models exist only in the open Studio session, PlaceId 0).
 3. Only after the owner's approval of the dumbbells: Eggs, starting from `Families.Egg` in `AssetValidationConfig` (proposal) and the same builder pattern.
 4. Unchanged older items: set Max Players 5, enable Studio API access, run the Live data tests (BUG-001) before any system that grants currency; decide D-008, D-012, D-013.
 
