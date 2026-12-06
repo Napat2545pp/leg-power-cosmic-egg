@@ -2,6 +2,26 @@
 
 Last updated: 2026-12-06
 
+## Now: Reference study & visual direction — Phases A–C done, waiting at Phase D
+
+Owner's phases: A study + collect images · B analyse · C direction documents · **D owner review + more UI references (we are here)** · E build plan in parts · F build after approval.
+
+Done (documents only; no map, model, code or Figma change):
+- Access: Claude Code **could not enter** the reference experience. All evidence is the owner's stills: 20 files stored unmodified in `REFERENCE_STUDY/` + 2 seen in chat without files.
+- Public metadata of the linked experience does not match the screenshots' mechanics (see `REFERENCE_ANALYSIS.md` §3.0) — owner to confirm the source.
+- `REFERENCE_ANALYSIS.md` §3 rewritten: evidence limits, world, gameplay loop, UI system, what we take / do not copy, policy flags.
+- New in `Documentation/`: `MAP_VISUAL_DIRECTION.md`, `MODEL_ART_DIRECTION.md`, `ANIMATION_DIRECTION.md`, `UI_DESIGN_PLAN.md`, `UI_ANIMATION_SPEC.md`, `FIGMA_WORKFLOW.md`, `ASSET_REQUIREMENTS.md`. Each separates: found in reference / our direction / waiting on owner.
+- Figma connector checked: working (Starter plan, 3-page limit).
+
+Not possible from stills (needs owner video or captures): map overview, spawn, NPCs, all animation, VFX in motion, window transitions, mobile layout.
+
+Git: branch `feature/reference-study` (cut from `feature/farm-world` at `a06ebf0`). All of the above is **uncommitted**. Nothing pushed since `fcb5f4e`.
+
+Waiting on the owner: more UI references; video of motion; confirm the reference source; review the direction documents; decisions D-012 (mesh source) and D-013 (paid luck/ads/trading); approval to commit.
+
+---
+Earlier entries below are history.
+
 ## Now: Reference Map system — done, uncommitted; Phase 2 paused
 
 Owner instruction: prepare a reference-screenshot system; do not edit the map or create models; no push without permission.

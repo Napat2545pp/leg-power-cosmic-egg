@@ -39,13 +39,74 @@ Facts visible in the images, not opinions about style:
 8. All trees are one mesh in one pale green; they read lighter than the grass.
 9. Not captured: training zones up close, the dumbbell showcase, night lighting, mobile aspect ratio, Play-mode view with character and HUD.
 
-## 3. Owner references (to be filled by the owner)
+## 3. Reference study — owner screenshots, 2026-12-06
 
-Put files in `REFERENCE_SCREENSHOTS/owner_references/{map,ui,assets}/` and add a row each.
+Images: `REFERENCE_STUDY/` (20 files, index in its README) plus 2 images seen in chat only. The owner names the source as the Roblox experience "Steal An Egg" (place 107778070777162). New owner references go into `REFERENCE_STUDY/<category>/`; the older `REFERENCE_SCREENSHOTS/owner_references/` folders stay empty.
 
-| File | Source game / origin | What I like about it | Applies to (map / farm / hub / UI / asset) |
-|---|---|---|---|
-| _none yet_ | | | |
+### 3.0 Access and evidence limits
+
+- **Claude Code did not enter the experience.** It cannot drive the Roblox client, and another developer's place cannot be opened in Studio (public metadata says copying is not allowed). Everything below is read from the owner's still images.
+- Public metadata read on 2026-12-06: name "Steal An Egg", group-owned, max 7 players, genre Simulation/Tycoon. Its public description talks about stealing eggs, a treadmill and Speed. **The screenshots show something else**: tossing eggs, a Strength stat, lifting barbells, pets in a pen. Either the experience changed and its description is stale, or the screenshots are from a different experience. This does not change the visual analysis but the owner should confirm.
+- **Not visible in any image, therefore not analysed:** whole-map layout, spawn point, NPCs, character/NPC/pet animation, hatch sequence, VFX in motion, sound, window open/close transitions, hover states, mobile layout. These need video or more captures.
+
+### 3.1 World and environment (from 6 images)
+
+| Observed | Where |
+|---|---|
+| Ground is a saturated lime-green checkerboard with a raised-stud brick texture on every surface | all world shots |
+| Area is enclosed by brown stud-brick walls with a jagged pixel-grass top edge; behind it a backdrop of blue glass towers | gameplay_01, buildings_01, chat image (egg stands) |
+| Player plots are rectangular fenced "pens" side by side, each fence a different colour (light blue, wood); gate with tall posts and a hanging wooden sign showing owner name and income per second | chat image (wide view), gameplay_02 |
+| A wooden sign at the pen shows capacity upgrade "15 > 16" and its price | models_01, gameplay_01 |
+| Pets stand inside the pen; high-tier pets are very large (several times character height), faceted low-poly, with floating labels: rarity, name, income/s | gameplay_01–03 |
+| Purchasable equipment floats above the ground, slowly presented with name and stat above it; a round yellow pad in front carries the price and gain per action; white chevrons on the ground and a dashed arc lead the player to it; a large white arrow points down at it | models_01 |
+| Shops are small market stalls: wooden counter, striped awning, glowing cyan pad in front, large floating title | shops_01, chat image |
+| Eggs for sale stand on glowing discs with a big floating multicolour name, Robux price, countdown, and pet odds cards with percentages above | chat image (egg stands) |
+| A "free gift" is a pile of oversized present boxes on a glowing ring with a "ready to claim" label; a likes-goal board sits on the wall | chat image |
+| Leaderboards: three tall boards in wooden frames, coloured header with icon, 10 rows with avatar headshots, gold/silver/bronze medals for the top 3 | buildings_01 |
+
+Takeaways: one strong, consistent surface language (studs + checkerboard); everything interactive announces itself with a glowing pad, floating text and ground arrows; plots are readable at a glance because of fences, gates and signs; pet size is the status display.
+
+### 3.2 Gameplay loop as far as the images show
+
+Lift a barbell for XP and Strength (level bar, "+5 strength", stop button, tap indicator, optional rewarded-ad speed boost) → toss an egg with the big bottom-centre button (keyboard hint "E") → pets go to the pen and earn cash per second → buy better barbells, pen capacity and trails → index rewards per world → trading unlocks at a Strength threshold. Offline earnings are paid on return, with a paid x10 option.
+
+### 3.3 UI system (from 14 UI images + 3 gameplay images)
+
+| Element | Observed |
+|---|---|
+| Typography | One very heavy rounded display face, white with a thick black outline, used everywhere; numbers get category colours (cash green, strength orange). Text is localised (Thai) with some English left over |
+| Window anatomy | Dark charcoal body with thick black outline and rounded corners; a header bar **wider than the body** overlapping its top; a large glossy icon overlapping the header's left edge and breaking the frame; red square X at the right |
+| Window identity | Header colour and icon change per window: shop orange/basket, index blue/book, settings green/gear, my-pets magenta/paw, trail shop purple/star, trade tan/arrows. Body structure also differs: list (my pets), grid + detail pane (index), form (settings), banner + card rows (shop), horizontal cards (trail shop) |
+| Texture | Same stud pattern as the world, faint, on headers, buttons and cards — world and UI share one motif |
+| Buttons | Lime-green gradient with black outline and a darker bottom lip = primary/buy. Grey = owned/disabled/locked. Red = sell/close. Yellow = "equip best". Blue = neutral "open". Robux prices carry the Robux glyph |
+| Cards | Category colour fills the card (orange strength, green cash, purple luck); sunburst behind the item; stat pill; price button at the bottom |
+| Value ladder | Four tiers shown by **different illustrations** (single item → pile → sack/barrel → truck), plus ribbon tags "value / great value / best value" in blue / orange / rainbow. Not recolours |
+| Tags | Tilted red "best value" ribbon, rainbow "new", "for you", red notification badges with counts or "!" |
+| Shop navigation | Category icons with labels in a column **outside** the window's right edge; dark pill section headers with rules either side; a green "free ↓" pill at the bottom centre |
+| HUD | Left: 3 stacked square buttons (icon + label + badge). Bottom-left: stat rows, icon + number, cash with smaller "+/s". Right: one round pets button. Top centre: next-upgrade offer banner. Bottom centre: one oversized action button with an icon overlapping its left end and a key hint. Top right: small event/settings icons |
+| Index | World tabs; tiles tinted by rarity; undiscovered pets are black silhouettes with "???"; per-world progress bar ending in a gift; detail pane; "claim all (15)" bar |
+| My pets | Row = portrait tile, optional variant tag (GOLD), name, income/s, two stacked buttons; capacity "15/15" with an inline upgrade button |
+| Settings | Code entry + redeem; sliders whose handle shows the number; toggle switches; option pairs with a lock on unowned choices |
+| Popups | Title sits above the panel; big amount; the paid option is the largest, rainbow, with a tilted tag; the free option is smaller below |
+| Training HUD | XP bar with a gem icon overlapping the left end, level, current/needed, gain per rep at the right; floating "+1.5B XP" numbers; side card for a timed boost |
+| Trade | Rows with avatar, title icon, display name and @username, income/s, button greyed until a requirement is met; requirement stated in a banner |
+
+### 3.4 What we take, what we do not
+
+| Principle observed | How we apply it to LEG POWER: COSMIC EGG PET WORLD | We do not copy |
+|---|---|---|
+| One surface motif shared by world and UI | Our own motif: soft glossy "star-candy" surfaces with a constellation/star-dot pattern | Stud/brick texture, checkerboard ground |
+| Header wider than body + icon breaking the frame | Keep the idea of a signature header per window; our headers are curved "orbit" bands with a planet/egg emblem | Their header shapes, icons, colours per window |
+| Colour = meaning for buttons | Same rule, our palette (see `Documentation/UI_DESIGN_PLAN.md`) | Their exact greens and gradients |
+| Value ladder through different illustrations | Mandatory for every tier list (packs, dumbbells, eggs) | Cash stacks, clover, truck, their item art |
+| Interactables announce themselves (pad, floating label, ground arrows) | Launch pads, shop pads and farm gates get a glowing ring, floating label and guide trail | Their pad and arrow models |
+| Plots readable at a glance | Fixes BUG-013: raised farm plots with fence, gate and owner sign | Pen layout, fence design |
+| Pets as visible status | Display platforms scale pets by rarity within a cap | Their pet designs |
+| One oversized context action button | Bottom-centre "TRAIN / JUMP" button changing by zone | "Toss" button art |
+
+### 3.5 Policy flags raised by the reference (not adopted, need an owner decision)
+
+The reference sells luck multipliers and "lucky tosses" for Robux, shows odds, offers rewarded video ads and player trading. For us these stay open under DECISIONS D-013: paid random items and paid luck need a Roblox-policy and regional check; rewarded ads and trading have their own eligibility and safety rules. Nothing of this is planned until checked.
 
 ## 4. Reviewer analysis (ChatGPT fills this in)
 

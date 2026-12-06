@@ -11,6 +11,10 @@ Implemented systems are described in `Documentation/GAME_SYSTEMS.md`.
 Documents for an external reviewer were added: `CLAUDE.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`; `README.md` rewritten; `.gitignore` added. Earlier README/PROGRESS are in `Documentation/_archive/`.
 Git 2.56.1 is installed; `D:\Roblox` is a repository on `main` with `origin` set to the owner's GitHub URL. The remote was checked after the owner signed in and is empty. First commit `fcb5f4e` is on `main` and `develop`, both pushed to GitHub on 2026-12-06 with the owner's approval.
 
+## Reference study & visual direction (2026-12-06)
+
+Study and documents only. 20 owner screenshots stored in `REFERENCE_STUDY/`; analysis in `REFERENCE_ANALYSIS.md` §3; seven direction documents in `Documentation/` (map, models, animation, UI plan, UI animation, Figma workflow, asset requirements). The reference experience could not be entered by Claude Code, and no motion was observed, so animation and transition specs are our own proposals. UI design is **not** finished — more references are expected. Nothing was built.
+
 ## Reference Map system (2026-12-06)
 
 `REFERENCE_SCREENSHOTS/` holds six PNG captures of the current map and empty folders for the owner's reference images; `REFERENCE_ANALYSIS.md` is the shared analysis document for the reviewer. Captures showed that farm pads and training mats are buried under terrain grass (BUG-013). Phase 2 is paused at the owner's request; the map was not changed.

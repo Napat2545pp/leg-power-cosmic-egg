@@ -91,6 +91,13 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 - Captures revealed BUG-013: farm pads, pet platforms and training mats are covered by terrain grass. The Phase 1 farm "blockout" therefore works logically (spawn, ownership) but is not visually usable. §7 item 4 is resolved: the farms were seen and are faulty.
 - Phase 2 was started (branch `feature/farm-world`) and paused by the owner before any map change. These additions are uncommitted.
 
+### Later on 2026-12-06 — Reference study & visual direction (documents only)
+- `REFERENCE_STUDY/` holds 20 unmodified owner screenshots of the reference experience (style reference only; not to be copied; keep out of a public repo).
+- `REFERENCE_ANALYSIS.md` §3: what the stills show (world, loop, UI system), what we adopt as principles, what we will not copy, policy flags. §3.0 lists what could **not** be observed (layout, spawn, NPCs, all motion).
+- Direction documents for review: `Documentation/MAP_VISUAL_DIRECTION.md`, `MODEL_ART_DIRECTION.md`, `ANIMATION_DIRECTION.md`, `UI_DESIGN_PLAN.md`, `UI_ANIMATION_SPEC.md`, `FIGMA_WORKFLOW.md`, `ASSET_REQUIREMENTS.md`.
+- Reviewer attention: (a) the zone plan in MAP_VISUAL_DIRECTION §2 keeps the tested farm ring and model contract; (b) UI_DESIGN_PLAN §3 claims 20 windows with distinct body structures — challenge any that are too similar; (c) ASSET_REQUIREMENTS shows ~90 unique meshes before pets while the only working mesh route publishes each one to the owner's account (D-012).
+- Branch `feature/reference-study`, uncommitted. No code, map or Figma change.
+
 ## 10. Important decisions
 
 Full list in `DECISIONS.md`. Ones worth a reviewer's opinion:
