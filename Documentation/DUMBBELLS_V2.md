@@ -1,6 +1,6 @@
 # DUMBBELLS V2 — build plan and record
 
-Created 2026-12-06. Results of the build and tests are in §6 and in `ASSET_MANIFEST.md`.
+Created 2026-12-06. **Read order:** §9 (final QC gate, current) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **PROTOTYPE**, not approved by the owner.
 
 ## 1. Why v2
 v1 (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`) is ten generated meshes with inconsistent size and orientation, four failing textures (BUG-005), two off-concept tiers, no grip point, no VFX. v1 is **kept untouched as backup**.
@@ -66,7 +66,7 @@ Tests actually run (Studio playtest, one player, R15):
 
 Not tested / known gaps: performance (BUG-017), phone, tiers 1–7 and 9 in the hand, lift animation, ViewportFrame thumbnail for the shop UI, final light values in a hold test (BUG-019), Crystal quality (BUG-015), hold scale (BUG-016).
 
-## 7. How to rebuild
+## 7. How to rebuild (historical - current steps are in §9.9; the config module must be synced first)
 1. `python tools/sync/build_bundle.py`; copy `tools/builders/build_dumbbells_v2.luau` into `tools/sync/out/`.
 2. `python -m http.server 8123 --bind 127.0.0.1 --directory tools/sync/out`
 3. In Studio (Edit mode, HTTP requests allowed) run: `loadstring(game:GetService("HttpService"):GetAsync("http://127.0.0.1:8123/build_dumbbells_v2.luau", true))()`
@@ -138,3 +138,154 @@ All emitters enabled on every held tier; spin and pulse running (numbers in `ANI
 - That figure is a worst case of a throttled client: Studio ran at 3.3 Heartbeats per second, so every frame also ran the 20 Hz pulse pass. At a normal frame rate about a third of frames would run it. The normal-rate cost is an estimate, not a measurement.
 - Frame rate: NOT MEASURED (Studio throttled to exactly 300 ms per frame under MCP control, as before).
 - Phone: NOT TESTED.
+
+## 9. Final QC gate before Eggs (2026-12-06, third pass) - supersedes 8.1, 8.2 and 8.6 where they differ
+
+Previous reviewed state: commit `a3e2e8c`. Status after this pass: still **PROTOTYPE**; only the owner can set APPROVED. No model geometry changed in this pass (part counts identical to section 8). No egg, pet, gameplay system, remote, data field or UI was created or changed.
+
+Evidence labels used below: **TESTED** = ran in Studio, output pasted; **NOT TESTED / NOT MEASURED** = not done, reason given; **Code reviewed** = read only.
+
+### 9.1 Transaction (builder swap and rollback) - TESTED
+Sequence now: build off-tree -> validate every model, the showcase, and the v1 fingerprints -> rename previous containers to `Dumbbells_v2__backup_<8 hex>` / `Showcase_v2__backup_<8 hex>` -> install **both** new containers -> verify (canonical `FindFirstChild` returns the new instance, exactly one container of each name, 10 models each with a PrimaryPart, v1 fingerprints unchanged) -> only then destroy the backups. No yield between the first rename and the verdict. Any error in that block: new containers destroyed, previous names restored, restoration verified.
+Stale containers matching `Dumbbells_v2__*` / `Showcase_v2__*` from an interrupted run are reported as a WARNING and never destroyed. Two containers with a canonical name -> the builder refuses to run.
+First line of the output is always one of: `BUILD FAILED`, `VALIDATION FAILED`, `SWAP FAILED / ROLLED BACK` (with `(INCOMPLETE - manual check needed)` if restoration could not be verified), `APPLIED`.
+
+| Case (Studio, Edit mode) | First line returned | Previous `Dumbbells_v2` / `Showcase_v2` afterwards | v1 / old showcase fingerprint |
+|---|---|---|---|
+| Config module not synced | `BUILD FAILED - ...AssetValidationConfig is missing. Run tools/sync first. Nothing was built or changed.` | same instances | not reached |
+| `validation` (forced FAIL on tier 3) | `VALIDATION FAILED - see FAIL lines \| nothing was swapped` | same instances | `30:1467965047` / `112:1880082244` before and after |
+| `defects` (real defects injected, see 9.3) | `VALIDATION FAILED - ...` | same instances | unchanged |
+| `build_error` (`error()` in tier 7) | `BUILD FAILED - ...:754: forced build error (test hook) \| nothing was swapped` | same instances | unchanged |
+| `swap_error` (`error()` after the first new container is installed) | `SWAP FAILED / ROLLED BACK`, `swap failed at stage 'install Dumbbells_v2'`, `rollback verified` | same instances, canonical names restored, no leftover | unchanged |
+| normal run with a dummy `Dumbbells_v2__backup_QCTEST` present | `APPLIED - Dumbbells_v2 and Showcase_v2 replaced` + `WARNING stale backup container(s) found and left alone` | new instances; dummy still there (removed by the test afterwards) | unchanged |
+
+"Same instances" was checked with `GetDebugId` before and after each run.
+
+### 9.2 Safe test procedure
+In the Studio command bar (Edit mode), before running the builder: `shared.LP_BUILDER_TEST = "validation"` (or `"defects"`, `"build_error"`, `"swap_error"`). The flag is read once and cleared, and the output carries a `TEST MODE:` line, so a forgotten flag cannot affect the next run. None of the four modes can end in `APPLIED`.
+
+### 9.3 Validation added in this pass - TESTED
+A failed check adds a FAIL reason and blocks the swap; nothing is report-only. Existing checks were kept.
+- Weld graph: flood fill from `Handle` over joints that are enabled and have both parts inside the model; every BasePart must be reached (`graph=n/n`).
+- Joints: `Part0`/`Part1` missing or outside the model -> fail; `Enabled == false` -> fail.
+- `Grip` attachment: at the handle centre, not rotated.
+- Grip sleeve: the builder marks the one sleeve with attribute `IsGripSleeve`; it must be a cylinder on the handle axis, diameter <= 0.45, at most one. A part merely *named* `GripSleeve` gets no exemption from the grip-zone check.
+- `HoldScale` numeric in 0.5-1.5; `HoldOffset` numeric within +-0.5; `TierId`, `DisplayName` strings.
+- Lights: class `PointLight`, `Shadows` off, `Range` <= 12, `Brightness` <= 1.0, count <= 2.
+- Emitters: `Enabled` and `Rate` > 0, count <= 4, total rate <= 40 /s.
+- Showcase: 10 display + 10 silhouette models, anchored roots, each tier exactly once, `LPDisplay` tag and its four attributes on display models, no emitter/light/tag left on a silhouette.
+- `Dumbbells_v1` and `Workspace.Showcase`: fingerprint (descendant count + names + classes + part placement) before vs after; a difference is a validation failure.
+
+Proof the new checks fire (`defects` mode injects one real defect per rule into tier 3):
+```
+FAIL  3 PowerCore   parts= 61 graph=59/61 joints(bad/off)=1/1 grip=false sleeve=1 ... emit=2(10/s,off 1) lights=3(bad 1) ... hold=9.00/-1.00
+       - Grip is not at the handle centre
+       - 2 part(s) not connected to the handle through enabled welds
+       - 1 joint(s) with a missing or outside part
+       - 1 disabled joint(s)
+       - 1 emitter(s) disabled or with rate 0
+       - 3 lights over 2
+       - 1 light(s) of the wrong class, with shadows, or over range/brightness limits
+       - 1 part(s) inside the grip zone
+       - HoldScale 9 not a number in 0.5-1.5
+       - HoldOffset wide not a number within +-0.5
+```
+Normal run, all ten:
+```
+PASS  1 BasicIron   parts= 52 graph=52/52 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=0( 0/s,off 0) lights=0(bad 0) size=3.7x1.7x1.7 hold=1.00/0.00
+PASS  2 HeavySteel  parts= 60 graph=60/60 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=0( 0/s,off 0) lights=0(bad 0) size=3.9x1.8x1.9 hold=1.00/0.00
+PASS  3 PowerCore   parts= 60 graph=60/60 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=2(10/s,off 0) lights=2(bad 0) size=3.6x1.5x1.5 hold=1.00/0.00
+PASS  4 NeonEnergy  parts=148 graph=148/148 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=0( 0/s,off 0) lights=2(bad 0) size=3.9x1.7x1.7 hold=1.00/0.00
+PASS  5 Crystal     parts=124 graph=124/124 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=2(12/s,off 0) lights=2(bad 0) size=5.0x1.5x1.7 hold=1.00/0.00
+PASS  6 Flame       parts= 84 graph=84/84 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=4(38/s,off 0) lights=2(bad 0) size=4.0x2.3x1.4 hold=1.00/0.00
+PASS  7 Frost       parts=106 graph=106/106 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=2(10/s,off 0) lights=2(bad 0) size=3.3x2.3x2.0 hold=1.00/0.00
+PASS  8 ToxicCore   parts= 62 graph=62/62 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=2(12/s,off 0) lights=2(bad 0) size=4.0x1.7x1.3 hold=1.00/0.00
+PASS  9 Galaxy      parts= 86 graph=86/86 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=2(12/s,off 0) lights=2(bad 0) size=4.0x2.2x1.9 hold=1.00/0.15
+PASS 10 Divine      parts=146 graph=146/146 joints(bad/off)=0/0 grip=true sleeve=1 anchored=0 collide=0 emit=2(16/s,off 0) lights=2(bad 0) size=5.8x2.0x1.8 hold=1.00/0.00
+PASS showcase: 10 display + 10 silhouette models, anchored roots, attributes and tags correct
+PASS untouched: Dumbbells_v1 30:1467965047 -> 30:1467965047 | Workspace.Showcase 112:1880082244 -> 112:1880082244
+```
+
+### 9.4 Shared validation config - done
+`Game/ReplicatedStorage/Config/AssetValidationConfig.luau` (ModuleScript, pushed into Studio by `tools/sync` like every other script; data only, no game code reads it).
+- `Shared` - rules for every generated asset family (single weld graph, joints inside the model, no anchored parts, no collision, light class/shadows/range/brightness, emitters enabled, hold value ranges).
+- `Families.Dumbbell` - status `IN USE`; the limits that used to be `LIMITS` in the builder, unchanged in value.
+- `Families.Egg`, `Families.Pet` - status `PROPOSAL`: numbers written ahead of time, **no asset and no builder exists, nothing measured**. Each family has its own part count and dimensions; nothing is inherited between families.
+The builder loads it with `require(module:Clone())` (always the current source) and fails closed with `BUILD FAILED` if the module is missing or broken - tested (first row of 9.1).
+
+### 9.5 DisplayAnimator registry and stream-out / stream-in - TESTED
+Registry change: only instances inside Workspace are registered (tagged templates in ReplicatedStorage are no longer referenced: Registered went from 500 to 158 for the same scene). Entries leave on the tag-removed signal (fires on destroy and on stream-out). A 5 s rescan registers an instance moved into Workspace after tagging and drops entries no longer in Workspace. Still one Heartbeat connection, no per-instance task or connection. New stats: `CullMsPerPass`, `PulseMsPerPass`, `PulsePassesPerSecond`, `RunningCopies`.
+
+Test (Play, 1 player, `StreamingEnabled` true, `StreamOutBehavior` Opportunistic, target radius 1024): the character was moved by the server between the showcase and a point 7 900 studs away; the client waited for the real condition (camera distance and `Showcase_v2` descendant count) before sampling. "changing" = instances whose value differed between two reads 1.5 s apart.
+
+| Cycle | State | Showcase_v2 descendants on client | Changing display / spin / pulse | Registered | Active d/s/p | RunningCopies |
+|---|---|---|---|---|---|---|
+| start | near | 3854 | 10/10, 8/8, 140/140 | 158 | 10/8/140 | 1 |
+| 1 | streamed out | 20 (the empty Model shells) | 0/0, 0/0, 0/0 | 10 | 0/0/0 | 1 |
+| 1 | back in | 3854 | 10/10, 8/8, 140/140 | 158 | 10/8/140 | 1 |
+| 2 | streamed out | 20 | - | 10 | 0/0/0 | 1 |
+| 2 | back in | 3854 | 10/10, 8/8, 138/140 | 158 | 10/8/140 | 1 |
+| 3 | streamed out | 20 | - | 10 | 0/0/0 | 1 |
+| 3 | back in | 3854 | 10/10, 8/8, 140/140 | 158 | 10/8/140 | 1 |
+| 4 | streamed out | 20 | - | 10 | 0/0/0 | 1 |
+| 4 | back in | 3854 | 10/10, 8/8, 140/140 | 158 | 10/8/140 | 1 |
+
+Reading: parts really left the client (3854 -> 20); the registry shrank to the 10 display Models that stay as shells and returned to exactly 158 = 10 + 8 + 140 every time (no duplicates, nothing left behind); `LPDisplay`, `LPSpin` and `LPPulse` all resumed. 138/140 in one sample = two pulses read the same value twice, not a stopped pulse (140 active). An earlier attempt in the same session that sampled on a fixed timer gave mislabelled rows because the throttled client lagged the server; it was discarded and replaced by the condition-based run above.
+Limits: one player, Studio; not tested on a phone or with `StreamOutBehavior` LowMemory.
+
+### 9.6 Performance - script cost MEASURED, frame rate NOT MEASURED
+Frame rate: **NOT MEASURED**. `RenderStepped` was a constant 250.0 ms (min 248.4, max 252.7) in every scenario, including the empty one - a throttle, not a load figure. Bringing Studio to the foreground from a script did not lift it; later in the session the Studio window was found minimised with another application in front. No FPS number from this session may be quoted. BUG-017 stays open: needs the owner at the machine with Studio visible and focused.
+
+Script cost of `DisplayAnimator` (its own `os.clock` timing, 8 one-second samples per scenario; Heartbeat ran at about 16 /s while rendering was throttled, so almost every Heartbeat also ran the 20 Hz pulse pass - a worst case per Heartbeat):
+
+| Scenario | Registered | Active d/s/p | Updates per Heartbeat | Avg ms per Heartbeat | Max ms | Cull pass ms | Pulse pass ms | Render dt |
+|---|---|---|---|---|---|---|---|---|
+| A no showcase, no held items | 0 | 0/0/0 | 0 | 0.004 | 0.14 | 0.02 | 0.001 | 250 ms (throttled) |
+| B ten showcase dumbbells | 158 | 10/8/140 | 52-54 | 1.72-1.87 | 3.9 | 0.23 | 0.34 | 250 ms (throttled) |
+| C ten showcase + ten held by rigs | 306 | 10/16/280 | 96-99 | 1.75-1.97 | 3.9 | 0.32-0.41 | 0.57-0.60 | 250 ms (throttled) |
+
+Microbenchmark of single property writes on the same client (no render cost included): display root `CFrame` write 18-45 us depending on the part count of the model it carries (Divine 45, Neon Energy 44, Power Core 18); spin `Weld.C0` write 46 us; pulse `Transparency` write 1.1 us; light `Brightness` write 0.6 us.
+Where the time goes: the 10 display-root writes and the spin-weld writes (each moves a whole welded assembly), not the pulses. Neon Energy has 66 of the 132 pulsing parts; at about 2.4 us per pulse including the sine, that is roughly 0.16 ms per pulse pass. **Decision: Neon Energy pulse left as it is** - there is no measured reason to change it and its travelling-light identity depends on per-segment values. Total cost per rendered frame at a normal frame rate is not known until BUG-017 is closed.
+Correction to 8.6: the "326 pulses" there included a set of held items; per ten-item set the count is 140 (132 parts + 8 lights).
+
+### 9.7 Hold test follow-up - TESTED (overlap query), with limits
+`HoldScale` 1.0 for all and Galaxy `HoldOffset` 0.15 were **not changed**. Method: R15 rigs from `Players:CreateHumanoidModelFromDescription`, anchored; dumbbell placed at `RightHand.CFrame * C0`; `GetPartsInPart` of every dumbbell part against the rig's body parts (hand excluded). Poses set through joint `Transform` on throwaway rigs only (temporary harness; no gameplay code, no animation asset).
+
+Bodies: default blocky (1/1/1), small thin (height 0.9, width 0.7, depth 0.85), tall wide (1.05/1/1), Rthro tall (body type 1), Rthro slender (body type 1, proportion 1, width 0.7), owner's avatar. Rig heights 4.79-6.97 studs.
+
+| Pose (shoulder flex / abduct / elbow, degrees) | Tiers with 0 body hits, per body (same order as above) |
+|---|---|
+| Idle 0/0/0 | 10, 10, 10, 10, 10, 10 |
+| Idle, arm out 0/15/0 | 10, 10, 10, 10, 10, 10 |
+| Front raise 80/0/0 | 10, 8, 10, 10, 10, 9 (Galaxy, Divine touch the torso/leg on thin bodies) |
+| Front raise, arm out 80/15/0 | 10, 10, 10, 10, 10, 10 |
+| Side raise 0/80/0 | 10, 10, 10, 10, 10, 10 |
+| Overhead 170/15/0 | 10, 10, 10, 10, 10, 10 |
+| Half press 140/25/40 | 10, 6, 10, 10, 10, 9 (head) |
+| Curl 10/8/90 | 0, 0, 0, 3, 4, 0 |
+| Curl top 25/8/135 | 0, 0, 0, 0, 0, 0 |
+| Wide curl 10/30/90 and 20/40/120 | 0-2 |
+| Curl with the wrist turned 90 degrees (bar horizontal), five variants | 0, 0, 0, 2-6, 2-6, 0 |
+
+Findings:
+1. The idle carry is clean at scale 1.0 on every body scale tested; the stored values stand.
+2. Any curl that brings the hand in front of the shoulder clips at scale 1.0: with the bar upright the heads meet the upper arm and head, with the wrist turned the inner head meets the chest. This is geometry (a 3.3-5.8 stud bar, hand 1.0-1.6 studs from the body centre), not a per-tier defect.
+3. Lifts that keep the arm extended away from the body - front raise with 15 degrees of abduction, side raise, overhead press - are clean for all ten tiers on all six bodies **without shrinking anything**.
+
+Trade-off for the owner and the future training animation (not decided here):
+- *Collision clearance*: extended-arm lifts are clean at 1.0; curls would need roughly half size or accepted clipping.
+- *Character readability*: at 1.0 the item is 61-107 % of character height; extended-arm poses hold it away from the face and torso, curls put it in front of them.
+- *Equipment size*: stays at 1.0, so tier differences remain readable at simulator camera distance.
+- *Progression fantasy*: big, over-sized equipment is the point of the genre; Divine and Crystal were not shrunk.
+
+Limits / NOT TESTED: layered clothing and catalogue accessories (no verified assets were used; the owner's avatar has 2 accessory parts, but accessory collision is a box, so its numbers - 15 to 103 "hits" - are not usable); R6; animation in motion (static poses only); two-handed poses; a phone.
+Harness findings worth keeping: (a) rigs from `CreateHumanoidModelFromDescription` now carry `AnimationConstraint` joints - `C0` is read-only, pose through `Transform`; (b) a clone must be `PivotTo`-ed to the hand **before** the hold `Weld` is created - welding a model that still sits at the origin left 51 of 52 parts at the origin with only the handle in the hand (BUG-025). The future equip code must do the same.
+
+### 9.8 Visual review - no model change; new captures NOT TAKEN
+No silhouette or part was changed in this pass (no defect was found that justified one, and no screenshot evidence could be produced). The requested capture set (neutral lighting, close-ups, grey silhouettes, front and side, held view) was **not taken**: the Studio window was minimised during the pass and captures came back empty. The four review-fix captures in `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_review_fix/` are untouched and remain the latest visual evidence. Crystal, Flame and Neon Energy therefore still await the owner's eye (BUG-015).
+
+### 9.9 How to rebuild (replaces section 7)
+1. `python tools/sync/build_bundle.py`; copy `tools/builders/build_dumbbells_v2.luau` into `tools/sync/out/`.
+2. `python -m http.server 8123 --bind 127.0.0.1 --directory tools/sync/out`
+3. Studio, Edit mode: run `studio_sync.luau` first (it installs `AssetValidationConfig`), then `loadstring(game:GetService("HttpService"):GetAsync("http://127.0.0.1:8123/build_dumbbells_v2.luau", true))()`.
+4. Read the first line of the result (9.1).

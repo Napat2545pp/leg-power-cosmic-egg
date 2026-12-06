@@ -13,7 +13,9 @@ One shared world per server, **max 5 players, 5 personal farms**; each farm has 
 
 ## 2. Current phase
 
-Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Phase 2 (Farm World) is paused by the owner. Current activity (2026-12-06): real asset production, starting with Dumbbells V2 — built as a PROTOTYPE and waiting for the owner's review (`CURRENT_TASK.md`, and "Latest" in §9).
+Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Phase 2 (Farm World) is paused by the owner. Current activity (2026-12-06): real asset production, starting with Dumbbells V2 — a PROTOTYPE that has now been through the final QC gate (§9, last entry) and is waiting for the owner's review. Eggs have **not** been started.
+
+How to read status in this file: **Code reviewed** = read only; **TESTED** = ran in Studio, result recorded; **NOT TESTED / NOT MEASURED** = not done; **APPROVED** = owner only (nothing is approved yet).
 
 ## 3. Architecture in short
 
@@ -34,6 +36,9 @@ Phase 1 (Foundation) — implemented and tested with one player in Studio, with 
 | `Game/ReplicatedStorage/Config/GameConfig.luau` | MaxPlayers 5, FarmCount 5, data settings, rate limits |
 | `Game/ReplicatedStorage/Modules/NumberFormat.luau` | `Short` (1.23M) and `Commas` |
 | `Game/StarterPlayer/StarterPlayerScripts/Client/Main.client.luau` | Client data copy + temporary debug HUD |
+| `Game/ReplicatedStorage/Config/AssetValidationConfig.luau` | Validation limits for asset builders: shared rules + per-family blocks (data only) |
+| `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau` | Cosmetic tag-driven motion (LPDisplay / LPPulse / LPSpin), client only |
+| `tools/builders/build_dumbbells_v2.luau` | Edit-mode generator for `Dumbbells_v2` + `Showcase_v2`; transactional, self-validating |
 | `tools/sync/build_bundle.py`, `tools/sync/studio_sync.luau` | Disk → Studio sync |
 | `Documentation/GAME_SYSTEMS.md` | System notes (overlaps `ARCHITECTURE.md`) |
 | `Documentation/GAME_DESIGN.md`, `Documentation/SYSTEM_ARCHITECTURE.md`, `TASKS.md` | **Obsolete** (first brief). Do not review against them. |
@@ -66,7 +71,7 @@ No script errors in the output.
 - Farm art: farms are grey-box Parts. Hub art (`Workspace.World.MainSpawn`) predates the 5-farm layout and is below the owner's quality bar.
 - Dumbbells: 10 first-pass generated meshes (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`), two off-concept, no VFX/animation/system.
 - Docs requested by the brief and not written: SECURITY_CHECKLIST only (the other six now exist in `Documentation/`).
-- Git (verified 2026-12-06 with `git ls-remote origin`): `main` and `develop` at `fcb5f4e`; `feature/reference-study` at `f8b0884` plus one status-document commit on top; all three on `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`). `feature/farm-world` (`a06ebf0`) exists only as a local branch name; its commit is inside `feature/reference-study`.
+- Git (verified 2026-12-06 with `git ls-remote origin`): `main` and `develop` at `fcb5f4e`; `feature/reference-study` at **`a3e2e8c`** (the previous reviewed state: `f8b0884` prototype → `feb5f84` status docs → `a3e2e8c` review fix); the final-QC-gate changes described in §9 are committed on top of `a3e2e8c` with the owner's approval (the commit that contains this line; see `git log`) and are **not pushed** until the owner approves a push (compare with `git ls-remote origin`); all three branches on `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`). `feature/farm-world` (`a06ebf0`) exists only as a local branch name; its commit is inside `feature/reference-study`.
 
 ## 7. Untested — please review these with extra care
 
@@ -77,7 +82,7 @@ No script errors in the output.
 
 ## 8. Known bugs
 
-See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, BUG-002 place unsaved, BUG-003 MaxPlayers is 30 in place settings.
+See `BUG_REPORT.md` (BUG-001 … BUG-029; BUG-015..029 are the Dumbbells V2 set and that table is their single source). Highest: BUG-001 Live data untested, BUG-002 place unsaved, BUG-003 MaxPlayers is 30 in place settings.
 
 ## 9. Latest changes (2026-12-06)
 
@@ -104,7 +109,8 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 - Everything in the manifests is status "none" except what `ASSET_MANIFEST.md` lists as existing (13 generated meshes, grey-box farms, first-pass hub, a Figma draft).
 - Reviewer attention: `WORLD_DESIGN.md` §2 proposes worlds 2–8 as separate streamed areas in one place with jump-validated first arrival, and §5 lists what is unproven (one place vs. TeleportService, per-client lighting). `UI_DESIGN_SYSTEM.md` is a draft pending more owner references; no typeface is chosen.
 
-### Latest on 2026-12-06 — Dumbbells V2 prototype (committed as `f8b0884`; pushed to `origin/feature/reference-study` together with the follow-up status commit (verify with `git log origin/feature/reference-study`))
+### HISTORICAL (first pass) — Dumbbells V2 prototype (committed as `f8b0884`; pushed to `origin/feature/reference-study` together with the follow-up status commit (verify with `git log origin/feature/reference-study`))
+- *This entry describes the first pass. Its test statements and gaps were superseded by the two entries below.*
 - What a reviewer can and cannot see: the 3D models are **not** in this repository; they exist only in the owner's unsaved Studio place. In git are the builder script that generates them, the animator script, the documents and 8 PNG captures in `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06/`.
 - Status vocabulary changed to NOT STARTED / IN PROGRESS / PROTOTYPE / IMPLEMENTED / TESTED / APPROVED (`Documentation/DESIGN_STANDARD.md`).
 - New code: `tools/builders/build_dumbbells_v2.luau` (Edit-mode builder, creates only `Dumbbells_v2` and `Showcase_v2`), `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau` (cosmetic, tag-driven, no remotes). No server code, remote, or data shape changed.
@@ -113,14 +119,32 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 - Honest gaps: performance not measured (Studio was throttled to exactly 300 ms/frame under MCP, with or without the assets — BUG-017); no phone test; no lift animation; Crystal is visibly the weakest (BUG-015); hold scale undecided (BUG-016); UI architecture (Phase 4) not started.
 - Reviewer attention: (a) is a Parts builder an acceptable interim route versus waiting for D-012, given 806 parts for the set? (b) `DisplayAnimator` runs one Heartbeat loop over every tagged instance and calls `IsDescendantOf` per instance per frame — fine at ~150 instances, should it be bucketed before pets arrive? (c) with StreamingEnabled a Model replicates before its parts (cause of BUG-018) — the same trap will apply to farms and pets.
 
-### Review fix, second pass on 2026-12-06 (answers the review of `f8b0884`)
+### Review fix, second pass on 2026-12-06 (answers the review of `f8b0884`; committed as `a3e2e8c`, pushed)
 - **Builder**: transactional (off-tree build, validate, swap, keep previous on failure) with automated validation of root part, grip, welds, part count, dimensions, anchoring, collision flags, emitters, lights, grip-zone clearance. Tested with a forced validation failure and a forced runtime error.
 - **Models**: Crystal, Flame, Neon Energy reworked; other seven unchanged. Part counts now 52/60/60/148/124/84/106/62/86/146.
 - **Hold test, all ten**: overlap query on a blocky R15 rig and the owner's avatar. Scale 1.0 is clean for every tier (Galaxy needs 0.15 outward); 0.8 makes four tiers touch the leg. Stored as `HoldScale` / `HoldOffset` attributes - no game code reads them yet.
 - **DisplayAnimator**: no `WaitForChild`, lazy resolution in a 0.5 s cull pass, distance cull 220 studs, pulses at 20 Hz, one Heartbeat, stats as script attributes. Measured 3.23 ms per Heartbeat for 352 updates on a throttled Studio client (worst case).
 - **Not done / not tested**: real frame rate (BUG-017), mobile, stream-out/in cycle, other avatars and accessories (BUG-024), lift animation, shop thumbnail. Status stays PROTOTYPE; the owner has not approved any tier.
 - Bug statuses BUG-015..024: `BUG_REPORT.md` is the single source.
-- Reviewer attention: (a) is 3.2 ms for 352 per-instance updates a reason to batch neon pulses per ring before going further? (b) validation limits live in the builder (`LIMITS`) - should they move to a shared config so eggs and pets reuse them? (c) scale 1.0 means a dumbbell 61-107 % of character height - design opinion wanted.
+- Reviewer attention: (a) is 3.2 ms for 352 per-instance updates a reason to batch neon pulses per ring before going further? (b) validation limits live in the builder (`LIMITS`) - should they move to a shared config so eggs and pets reuse them? (c) scale 1.0 means a dumbbell 61-107 % of character height - design opinion wanted. *(a) and (b) are answered in the next entry.*
+
+### LATEST — Final QC gate before Eggs, third pass on 2026-12-06 (committed on top of `a3e2e8c` with the owner's approval; not pushed at the time of writing)
+Full record with pasted outputs: `Documentation/DUMBBELLS_V2.md` §9. No model geometry, gameplay system, remote, data field or UI changed. No egg or pet exists.
+
+| Task | State | Result |
+|---|---|---|
+| 1 Builder transaction | TESTED | Unique backup names, no yield in the swap, both containers installed and verified before the previous ones are destroyed, rollback on any swap error, stale backups reported and never destroyed. Six runs: config missing → `BUILD FAILED`; forced validation failure and injected defects → `VALIDATION FAILED`; forced build error → `BUILD FAILED`; forced swap error → `SWAP FAILED / ROLLED BACK` (rollback verified); normal → `APPLIED`. Previous v2 instances and v1 fingerprints identical after every failure. |
+| 2 Validation | TESTED | Added: weld-graph flood fill from `Handle`, joint enabled / both parts in model, Grip position and rotation, exact marked sleeve, HoldScale / HoldOffset ranges, light class / shadows / range / brightness, emitter enabled / rate, showcase counts and attributes, v1 fingerprint. `defects` mode produced 10 distinct FAIL reasons; normal run PASS ×10. |
+| 3 Shared config | Done, TESTED (load + fail-closed) | `Game/ReplicatedStorage/Config/AssetValidationConfig.luau`: `Shared`, `Families.Dumbbell` (in use), `Families.Egg` / `Families.Pet` (proposals, config only). Synced by `tools/sync`. |
+| 4 Stream-out / in | TESTED | Real stream-out (client descendants 3854 → 20) and back, 4 cycles: Registered 158 → 10 → 158 every time, Active 10/8/140 → 0/0/0 → 10/8/140, one Heartbeat copy. Registry no longer references ReplicatedStorage templates. |
+| 5 Performance | Script cost MEASURED; **frame rate NOT MEASURED** | A 0.004 ms, B 1.7–1.9 ms, C 1.8–2.0 ms per Heartbeat (max 3.9) on a render-throttled client (constant 250 ms frames, also when empty). Cost is display-root and spin-weld writes, not pulses; Neon Energy pulse left unchanged. BUG-017 open. |
+| 6 Hold follow-up | TESTED (static, overlap query) | Idle carry clean on 5 body scales + owner avatar, all ten tiers; values unchanged. Curl poses clip on every body at scale 1.0; extended-arm lifts are clean (BUG-027). Layered clothing / catalogue accessories NOT TESTED. |
+| 7 Visual review | **NOT DONE** | No model changed. New capture set not taken: Studio window was minimised (BUG-028). The four review-fix captures are untouched. |
+| 8 Docs | Done | This file, CURRENT_TASK, PROGRESS, BUG_REPORT (BUG-015..029), DUMBBELLS_V2 §9, DESIGN_STANDARD §2c, ASSET / ANIMATION / VFX manifests. |
+
+Claude Code's own assessment: **PROTOTYPE — engineering side ready for owner review; not complete as a QC gate** because frame rate (BUG-017) and the capture set (BUG-028) need the owner's Studio window visible. Not APPROVED.
+
+Reviewer attention: (a) `snapshot()` fingerprint is a rolling hash of names, classes and part placement - enough to prove v1 untouched, or should it include colours/materials? (b) the 5 s `rescan()` in `DisplayAnimator` iterates all tagged instances - acceptable as a safety net at pet scale, or drop it and rely on tag signals only? (c) BUG-027: should the training animation be specified as an extended-arm lift family, or should held scale drop during curls? (d) Egg / Pet numbers in the config are proposals - please challenge them before any egg is built.
 
 ## 10. Important decisions
 
@@ -132,9 +156,11 @@ Full list in `DECISIONS.md`. Ones worth a reviewer's opinion:
 
 ## 11. Recommended next task
 
-1. Owner: save the place, set Max Players 5, enable Studio API access, install git (or approve its install).
-2. Run the Live data tests (BUG-001) before any system that grants currency is built.
-3. Then Phase 2: farm art and hub rebuild around the five farms; in parallel decide D-008 before Phase 3 (training) starts granting Leg Power.
+Current gate: **Dumbbells V2 final QC gate — waiting for the owner's review. Eggs do not start before that.**
+1. Owner, with the Studio window visible and focused: let Claude Code run the frame-rate scenarios A/B/C (closes BUG-017) and take the capture set (closes BUG-028); look at `Workspace.Showcase_v2`; approve or reject per tier; decide BUG-016 (held size) and BUG-027 (lift family).
+2. Owner: approve commit and push of the QC-gate changes; save the place (the models exist only in the open Studio session, PlaceId 0).
+3. Only after the owner's approval of the dumbbells: Eggs, starting from `Families.Egg` in `AssetValidationConfig` (proposal) and the same builder pattern.
+4. Unchanged older items: set Max Players 5, enable Studio API access, run the Live data tests (BUG-001) before any system that grants currency; decide D-008, D-012, D-013.
 
 ## 12. Questions for the reviewer
 

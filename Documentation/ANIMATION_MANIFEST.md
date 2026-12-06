@@ -110,4 +110,19 @@ Triggers needed later for the real training animation: equip (dumbbell welded to
 | AN-D02 | PROTOTYPE, TESTED while held: Power Core 4/4, Neon Energy 66/66, Crystal 12/12, Flame 45/46 in a 0.4 s sample (one part at a sine peak), Frost 2/2, Toxic Core 6/6, Divine 4/4 |
 | AN-D03 | PROTOTYPE, TESTED while held: Galaxy 6/6 spin welds, Divine 2/2 |
 
-- NOT TESTED: an explicit stream-out / stream-in cycle (the lazy path is the same code that handles first arrival, but no test moved the camera away and back); mobile; any real Animation asset.
+- NOT TESTED at the time of this pass: an explicit stream-out / stream-in cycle (since tested - see the QC gate section below); mobile; any real Animation asset.
+
+### Final QC gate 2026-12-06 (third pass)
+IDs unchanged: AN-D01..AN-D03 (display/equipment); AN-P01..06 stay reserved for pets.
+- `DisplayAnimator` registry now holds only instances inside Workspace; a 5 s rescan is the safety net; still one Heartbeat connection (`RunningCopies` = 1 throughout).
+- Stream-out / stream-in **TESTED**, 4 cycles (table in `DUMBBELLS_V2.md` 9.5):
+
+| ID | After each stream-in | While streamed out |
+|---|---|---|
+| AN-D01 | 10/10 display models moving | 0 active, 10 Model shells registered |
+| AN-D02 | 140/140 pulses active (138-140 changing per 1.5 s sample) | 0 registered |
+| AN-D03 | 8/8 spin welds turning | 0 registered |
+
+- While held by ten rigs (performance scenario C): 140/140 held pulses changing, 8/8 held spin welds turning.
+- AN-C (character hold / lift / train): still NOT STARTED. Input for it from static pose tests: curl-type poses clip at scale 1.0; extended-arm lifts (front raise with abduction, side raise, overhead press) do not (BUG-027). No animation asset was made.
+- NOT TESTED: mobile; frame rate (BUG-017).

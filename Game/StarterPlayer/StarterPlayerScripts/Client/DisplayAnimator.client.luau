@@ -16,6 +16,11 @@
 -- * Cull pass (every CULL_INTERVAL): keeps only entries that are in Workspace and within MAX_DISTANCE
 --   of the camera. The per-frame loops run over those short arrays only.
 -- * Pulses are cosmetic and update at PULSE_HZ; spin and float update every frame (they look steppy otherwise).
+-- * Registry: only instances that are inside Workspace are registered. Tagged templates kept in
+--   ReplicatedStorage are never referenced. The tag-removed signal (fired on destroy and on stream-out)
+--   drops the entry; a slow rescan (RESCAN_INTERVAL) picks up an instance that was moved into Workspace
+--   after it was tagged and drops any entry that left Workspace. Registry size is therefore bounded by
+--   what is currently in Workspace on this client.
 -- * Measured cost is published as attributes on this script once per second (see STATS below).
 
 local CollectionService = game:GetService("CollectionService")
@@ -24,6 +29,7 @@ local RunService = game:GetService("RunService")
 local PULSE_HZ = 20
 local CULL_INTERVAL = 0.5
 local MAX_DISTANCE = 220
+local RESCAN_INTERVAL = 5
 
 type DisplayEntry = { model: Model, part: BasePart?, base: CFrame?, spin: number, amp: number, period: number, phase: number }
 type PulseEntry = { inst: Instance, isPart: boolean, base: number, amp: number, speed: number, phase: number, sharp: number, invert: boolean }
@@ -42,16 +48,21 @@ local function num(inst: Instance, name: string, default: number): number
 	return if type(v) == "number" then v else default
 end
 
+local watched: { { tag: string, add: (Instance) -> () } } = {}
 local function watch(tagName: string, add: (Instance) -> (), remove: (Instance) -> ())
-	for _, inst in CollectionService:GetTagged(tagName) do
-		add(inst)
+	local function addIfLive(inst: Instance)
+		if inst:IsDescendantOf(workspace) then add(inst) end
 	end
-	CollectionService:GetInstanceAddedSignal(tagName):Connect(add)
+	for _, inst in CollectionService:GetTagged(tagName) do
+		addIfLive(inst)
+	end
+	CollectionService:GetInstanceAddedSignal(tagName):Connect(addIfLive)
 	CollectionService:GetInstanceRemovedSignal(tagName):Connect(remove)
+	table.insert(watched, { tag = tagName, add = addIfLive })
 end
 
 watch("LPDisplay", function(inst)
-	if inst:IsA("Model") then
+	if inst:IsA("Model") and not displays[inst] then
 		displays[inst] = {
 			model = inst, part = nil, base = nil,
 			spin = num(inst, "SpinSpeed", 0.5), amp = num(inst, "FloatAmp", 0.25),
@@ -64,7 +75,7 @@ end)
 
 watch("LPPulse", function(inst)
 	local isPart = inst:IsA("BasePart")
-	if isPart or inst:IsA("Light") then
+	if (isPart or inst:IsA("Light")) and not pulses[inst] then
 		pulses[inst] = {
 			inst = inst, isPart = isPart,
 			base = if isPart then (inst :: BasePart).Transparency else (inst :: Light).Brightness,
@@ -77,7 +88,7 @@ end, function(inst)
 end)
 
 watch("LPSpin", function(inst)
-	if inst:IsA("BasePart") then
+	if inst:IsA("BasePart") and not spins[inst] then
 		spins[inst] = { hub = inst, weld = nil, base = nil, speed = num(inst, "Speed", 1), phase = num(inst, "Phase", 0) }
 	end
 end, function(inst)
@@ -134,8 +145,31 @@ local function cull()
 	end
 end
 
+-- Slow safety net, not the main path: register tagged instances that entered Workspace without a new
+-- tag signal, and forget entries that are no longer in Workspace.
+local function rescan()
+	for _, w in watched do
+		for _, inst in CollectionService:GetTagged(w.tag) do
+			w.add(inst)
+		end
+	end
+	for inst in displays do
+		if not inst:IsDescendantOf(workspace) then displays[inst] = nil end
+	end
+	for inst in pulses do
+		if not inst:IsDescendantOf(workspace) then pulses[inst] = nil end
+	end
+	for inst in spins do
+		if not inst:IsDescendantOf(workspace) then spins[inst] = nil end
+	end
+end
+
 -- STATS: read with script:GetAttribute(...) from a test, or in the Properties panel.
+-- RunningCopies counts how many copies of this script have connected to Heartbeat on this client (want 1).
+local runningCopies = ((shared :: any).LPDisplayAnimatorCopies or 0) + 1;
+(shared :: any).LPDisplayAnimatorCopies = runningCopies
 local statFrames, statMs, statMaxMs, statUpdates, statClock = 0, 0, 0, 0, os.clock()
+local statCullMs, statCullPasses, statPulseMs, statPulsePasses = 0, 0, 0, 0
 local function publishStats(now: number)
 	local span = now - statClock
 	script:SetAttribute("ActiveDisplays", #activeDisplays)
@@ -152,10 +186,15 @@ local function publishStats(now: number)
 	script:SetAttribute("MaxMsPerFrame", statMaxMs)
 	script:SetAttribute("UpdatesPerFrame", if statFrames > 0 then statUpdates / statFrames else 0)
 	script:SetAttribute("FramesPerSecond", if span > 0 then statFrames / span else 0)
+	script:SetAttribute("CullMsPerPass", if statCullPasses > 0 then statCullMs / statCullPasses else 0)
+	script:SetAttribute("PulseMsPerPass", if statPulsePasses > 0 then statPulseMs / statPulsePasses else 0)
+	script:SetAttribute("PulsePassesPerSecond", if span > 0 then statPulsePasses / span else 0)
+	script:SetAttribute("RunningCopies", (shared :: any).LPDisplayAnimatorCopies)
 	statFrames, statMs, statMaxMs, statUpdates, statClock = 0, 0, 0, 0, now
+	statCullMs, statCullPasses, statPulseMs, statPulsePasses = 0, 0, 0, 0
 end
 
-local cullClock, pulseClock = 0, 0
+local cullClock, pulseClock, rescanClock = 0, 0, RESCAN_INTERVAL
 
 RunService.Heartbeat:Connect(function(dt: number)
 	local started = os.clock()
@@ -165,7 +204,14 @@ RunService.Heartbeat:Connect(function(dt: number)
 	cullClock -= dt
 	if cullClock <= 0 then
 		cullClock = CULL_INTERVAL
+		rescanClock -= CULL_INTERVAL
+		if rescanClock <= 0 then
+			rescanClock = RESCAN_INTERVAL
+			rescan()
+		end
 		cull()
+		statCullMs += (os.clock() - started) * 1000
+		statCullPasses += 1
 	end
 
 	for _, d in activeDisplays do
@@ -188,6 +234,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	pulseClock -= dt
 	if pulseClock <= 0 then
 		pulseClock = 1 / PULSE_HZ
+		local pulseStarted = os.clock()
 		for _, p in activePulses do
 			local inst = p.inst
 			if inst.Parent then
@@ -201,6 +248,8 @@ RunService.Heartbeat:Connect(function(dt: number)
 				updates += 1
 			end
 		end
+		statPulseMs += (os.clock() - pulseStarted) * 1000
+		statPulsePasses += 1
 	end
 
 	local ms = (os.clock() - started) * 1000

@@ -2,7 +2,37 @@
 
 Last updated: 2026-12-06
 
-## Now: Dumbbells V2 review fix (second pass) — done, still PROTOTYPE, waiting for owner review
+## Now: Dumbbells V2 — final QC gate before Eggs (third pass). PROTOTYPE. Waiting for owner review. Eggs NOT started.
+
+Previous reviewed state: `a3e2e8c`. Record with real outputs: `Documentation/DUMBBELLS_V2.md` §9.
+
+| # | Task | State |
+|---|---|---|
+| 1 | Harden builder swap / rollback | **TESTED** - 5 failure paths + normal apply; previous v2, `Dumbbells_v1`, `Workspace.Showcase` intact after every failure |
+| 2 | Validation | **TESTED** - weld graph, joints, grip, exact sleeve, hold ranges, lights, emitters, showcase, v1 fingerprints; injected defects produce 10 FAIL reasons |
+| 3 | Shared validation config | **Done** - `Game/ReplicatedStorage/Config/AssetValidationConfig.luau` (Dumbbell in use; Egg / Pet are config-only proposals) |
+| 4 | DisplayAnimator stream-out / in | **TESTED** - 4 real cycles; registry bounded (158 ↔ 10), no duplicates, one Heartbeat |
+| 5 | Performance | Script cost **MEASURED** (A/B/C); **frame rate NOT MEASURED** - client rendering throttled at 250 ms, Studio window not visible (BUG-017 open) |
+| 6 | Hold follow-up | **TESTED** static: idle clean on 5 body scales + owner avatar; curls clip, extended-arm lifts clean (BUG-027). Layered clothing / accessories NOT TESTED. Hold values unchanged |
+| 7 | Visual review | **NOT DONE** - no model changed; capture set not taken, Studio window minimised (BUG-028) |
+| 8 | Documentation | Done |
+
+Changed files in this pass (committed with the owner's approval in the commit that contains this note; **not pushed** - a push needs separate approval):
+- New: `Game/ReplicatedStorage/Config/AssetValidationConfig.luau`
+- Edited code: `tools/builders/build_dumbbells_v2.luau`, `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau`
+- Edited docs: `Documentation/DUMBBELLS_V2.md`, `DESIGN_STANDARD.md`, `ASSET_MANIFEST.md`, `ANIMATION_MANIFEST.md`, `VFX_MANIFEST.md`, `BUG_REPORT.md`, `DECISIONS.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`
+- Studio (unsaved place): `Dumbbells_v2` and `Showcase_v2` rebuilt by the hardened builder (same geometry); `ReplicatedStorage.Config.AssetValidationConfig` added; `DisplayAnimator` updated. All test rigs lived only inside Play sessions.
+Not touched: DataService, remotes, farm, economy, training, jump, UI, `Dumbbells_v1`, `Workspace.Showcase`. Nothing saved or published. No merge.
+
+Waiting on the owner:
+1. Keep the Studio window visible and focused for one short session so frame rate (BUG-017) and the capture set (BUG-028) can be done.
+2. Review the ten tiers; approve / reject. Decide held size (BUG-016) and the lift family (BUG-027).
+3. Approve the push of this pass (commit already approved). Save the place.
+
+Open bugs for this set: BUG-015 (owner's eye), BUG-016, BUG-017, BUG-023, BUG-024 (partly), BUG-027, BUG-028. Single source: `BUG_REPORT.md`.
+
+---
+## History: Dumbbells V2 review fix (second pass) — committed as `a3e2e8c`
 
 Reviewer's list after commit `f8b0884`, and what was done (details and real outputs: `Documentation/DUMBBELLS_V2.md` §8):
 
@@ -51,7 +81,7 @@ Next, in order: fix what the owner rejects → remaining QC (performance with a 
 | Branch | Commit | On GitHub |
 |---|---|---|
 | `main`, `develop` | `fcb5f4e` | yes |
-| `feature/reference-study` (current) | `f8b0884` (Dumbbells V2) + one status-document commit on top | yes, pushed 2026-12-06 with the owner's approval |
+| `feature/reference-study` (current) | `a3e2e8c` (history: `f8b0884` prototype → `feb5f84` status docs → `a3e2e8c` review fix). The QC-gate pass is one further commit on top (see `git log`), local only until the owner approves a push | `a3e2e8c` is on GitHub (pushed 2026-12-06 with the owner's approval) |
 | `feature/farm-world` | `a06ebf0` | local branch name only; the commit itself is contained in `feature/reference-study` |
 
 Older entries below that say "not pushed" or "uncommitted" describe the moment they were written and are kept as history.

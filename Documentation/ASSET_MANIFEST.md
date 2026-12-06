@@ -11,7 +11,9 @@ All 3D content lives only in the unsaved Studio place (BUG-002), not in git.
 Source for all rows: `tools/builders/build_dumbbells_v2.luau` (Roblox Parts, decision D-016). **Asset ID: none** — nothing was published or uploaded. Plan and contract: `DUMBBELLS_V2.md`. Captures: `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06/`.
 Instance path prefix: `ReplicatedStorage.Assets.Equipment.Dumbbells_v2.` — display copies (scale 1.4) and grey silhouette copies are in `Workspace.Showcase_v2`.
 
-| # | Asset Name | Asset ID | Roblox Instance Path | Source | Quality Status | Animation | VFX | Known Issues | Test Result (Studio, 2026-12-06) |
+**The table below is the first-pass record (historical).** Part counts, known issues and test results for Neon Energy, Crystal, Flame and the hold tests were superseded by the two sections under it; current validation output is in `DUMBBELLS_V2.md` §9.3.
+
+| # | Asset Name | Asset ID | Roblox Instance Path | Source | Quality Status | Animation | VFX | Known Issues | Test Result (Studio, 2026-12-06, first pass) |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Basic Iron | none | `…Dumbbells_v2.BasicIron` | builder, 52 parts | PROTOTYPE | display spin/float only | none (by design) | dark; faceted up close | Seen near + far; grip + welds OK |
 | 2 | Heavy Steel | none | `…HeavySteel` | builder, 60 parts | PROTOTYPE | display only | none (by design) | — | Seen near + far; grip + welds OK |
@@ -30,7 +32,26 @@ Applies to all ten: `Handle` PrimaryPart + `Grip` attachment present, 0 unwelded
 ### Review fix 2026-12-06 — current state of the ten (supersedes the Test Result column above where it differs)
 
 Rebuilt by the transactional builder; all ten **PASS** automated validation (output in `DUMBBELLS_V2.md` §8.2). Reworked: Neon Energy (now 148 parts), Crystal (124), Flame (84); the other seven unchanged. Every tier was held by an R15 rig in Play at its `HoldScale` / `HoldOffset` (1.0 / 0 for all, Galaxy 1.0 / 0.15): 0 body intersections on a blocky rig and on the owner's avatar; emitters, pulse and spin running while held. Quality Status of all ten stays **PROTOTYPE**. Bug status: `BUG_REPORT.md` BUG-015..024. Captures: `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_review_fix/` (4 PNG).
-Still NOT TESTED: frame rate, mobile, lift animation, shop thumbnail, accessories and other body types, stream-out/in cycle.
+Still NOT TESTED (as of the review fix; see the QC gate below for what changed): frame rate, mobile, lift animation, shop thumbnail, accessories and other body types, stream-out/in cycle.
+
+### Final QC gate 2026-12-06 (third pass) - current state
+
+No geometry changed; the set was rebuilt by the hardened builder. Quality Status of all ten: **PROTOTYPE**. Owner approval: **none yet**.
+
+| Aspect | State | Evidence |
+|---|---|---|
+| Automated validation, all ten + showcase + v1 fingerprints | TESTED - PASS | `DUMBBELLS_V2.md` §9.3 |
+| Builder failure paths (5 cases) and normal apply | TESTED | §9.1 |
+| Stream-out / stream-in, 4 cycles | TESTED | §9.5 |
+| Idle carry on 5 body scales + owner avatar, all ten tiers | TESTED - 0 body hits | §9.7 |
+| Lift poses (static) | TESTED - curls clip, extended-arm lifts clean (BUG-027) | §9.7 |
+| `DisplayAnimator` script cost, scenarios A/B/C | MEASURED on a render-throttled client | §9.6 |
+| Frame rate | NOT MEASURED (BUG-017) | §9.6 |
+| New capture set | NOT TAKEN (BUG-028) | §9.8 |
+| Mobile, layered clothing / catalogue accessories, shop thumbnail, real animation | NOT TESTED | - |
+
+New source file for validation limits: `Game/ReplicatedStorage/Config/AssetValidationConfig.luau` (in git; a ModuleScript in `ReplicatedStorage.Config` after sync). Asset ID: none - nothing published.
+Reminder: the ten models and the showcase exist only in the unsaved Studio place (PlaceId 0). Git holds the script that generates them, not the models.
 
 ## Published Roblox assets (owner's account, created by the Studio mesh generator) — v1, superseded for dumbbells, kept as backup
 

@@ -100,3 +100,9 @@ Tiers 1-2 deliberately have no VFX. Budget check against `DESIGN_STANDARD.md` se
 - All PointLights: range x0.75, brightness x0.5 against the first build. Highest value now 0.90 (Divine).
 - Test, in a playtest: with each tier held by an R15 rig, every emitter was enabled (PowerCore 2/2, Crystal 2/2, Flame 4/4, Frost 2/2, ToxicCore 2/2, Galaxy 2/2, Divine 2/2). In the captures of the hold row and of the owner's avatar holding Flame, neither the rig nor the avatar is washed out and no effect hides the character (`REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_review_fix/`).
 - NOT TESTED: particle motion by eye (stills only), mobile, low graphics quality levels.
+
+### Final QC gate 2026-12-06 (third pass)
+- No emitter, light or colour value changed. IDs VFX-D03..D10 unchanged.
+- Now enforced by the builder's validation instead of by eye: every emitter `Enabled` with `Rate` > 0, at most 4 emitters and 40 /s per item, lights are `PointLight` only, `Shadows` off, `Range` <= 12, `Brightness` <= 1.0, at most 2 per item. Result for the ten: PASS (Flame 4 emitters / 38 /s is the highest; highest light brightness 0.90).
+- Neon Energy per-segment pulse measured at about 0.16 ms per pulse pass and left unchanged (`DUMBBELLS_V2.md` 9.6).
+- NOT TESTED: particle motion by eye, mobile, low graphics quality levels, new captures (BUG-028).

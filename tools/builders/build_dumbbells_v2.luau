@@ -133,7 +133,8 @@ local function handle(o)
 	g.Parent = handlePart
 	current.PrimaryPart = handlePart
 	if o.grip then
-		cyl("GripSleeve", 1.12, 0.38, CFrame.identity, o.grip, o.gripMat or M.Rubber)
+		local sleeve = cyl("GripSleeve", 1.12, 0.38, CFrame.identity, o.grip, o.gripMat or M.Rubber)
+		sleeve:SetAttribute("IsGripSleeve", true) -- validation accepts exactly this one part inside the grip zone
 	end
 	for _, s in { 1, -1 } do
 		cyl("Collar", 0.16, 0.52, CFrame.new(s * 0.68, 0, 0), o.collar, o.collarMat or M.Metal, o.collarProps)
@@ -537,7 +538,7 @@ end
 
 ---------------------------------------------------------------- tiers and hold settings
 -- hold = { scale, outward offset (studs, along the hand's local +X) } measured in the hold test
--- (Documentation/DUMBBELLS_V2.md section 8). These are attributes for a future equip system; nothing reads them yet.
+-- (Documentation/DUMBBELLS_V2.md section 8.4). Attributes for a future equip system; nothing reads them yet.
 local TIERS = {
 	{ "BasicIron", "Basic Iron", BasicIron, rgb(150, 152, 160), hold = { 1.0, 0 } },
 	{ "HeavySteel", "Heavy Steel", HeavySteel, rgb(150, 170, 200), hold = { 1.0, 0 } },
@@ -551,12 +552,34 @@ local TIERS = {
 	{ "Divine", "Divine", Divine, rgb(255, 205, 80), hold = { 1.0, 0 } },
 }
 
-local LIMITS = {
-	minParts = 20, maxParts = 150, -- DESIGN_STANDARD.md section 2.8
-	minLen = 3.0, maxLen = 6.2, maxAcross = 2.7,
-	maxEmitters = 4, maxRate = 40, maxLights = 2,
-	gripHalf = 0.55, -- nothing but the handle and its sleeve may enter |x| < gripHalf
-}
+---------------------------------------------------------------- test hook
+-- Safe failure tests (Documentation/DUMBBELLS_V2.md section 9.2). Set in the command bar before running:
+--   shared.LP_BUILDER_TEST = "validation"   one model is reported as failing
+--   shared.LP_BUILDER_TEST = "defects"      one model gets a real defect per validation rule
+--   shared.LP_BUILDER_TEST = "build_error"  error() inside a tier function
+--   shared.LP_BUILDER_TEST = "swap_error"   error() after the first new container is installed
+-- The flag is read once and cleared, so a forgotten flag cannot affect the next run.
+local TEST: string? = shared.LP_BUILDER_TEST
+shared.LP_BUILDER_TEST = nil
+
+---------------------------------------------------------------- shared config
+local HttpService = game:GetService("HttpService")
+local report = {}
+local function finish(result: string)
+	table.insert(report, 1, "RESULT: " .. result)
+	if TEST then table.insert(report, 2, "TEST MODE: " .. TEST) end
+	return table.concat(report, "\n")
+end
+
+local cfgModule = ReplicatedStorage:FindFirstChild("Config") and ReplicatedStorage.Config:FindFirstChild("AssetValidationConfig")
+if not cfgModule then
+	return finish("BUILD FAILED - ReplicatedStorage.Config.AssetValidationConfig is missing. Run tools/sync first. Nothing was built or changed.")
+end
+local okCfg, CFG = pcall(require, cfgModule:Clone()) -- clone: always the current source, never a cached copy
+if not okCfg or type(CFG) ~= "table" or not CFG.Families or not CFG.Families.Dumbbell then
+	return finish("BUILD FAILED - AssetValidationConfig could not be loaded: " .. tostring(CFG) .. ". Nothing was built or changed.")
+end
+local SHARED, LIMITS = CFG.Shared, CFG.Families.Dumbbell
 
 ---------------------------------------------------------------- validation
 local function validate(model: Model, tier: number)
@@ -564,76 +587,163 @@ local function validate(model: Model, tier: number)
 	local function check(ok, msg) if not ok then table.insert(fails, msg) end end
 
 	local h = model.PrimaryPart
-	check(h ~= nil and h.Name == "Handle", "PrimaryPart is not Handle")
-	check(h ~= nil and h:FindFirstChild("Grip") ~= nil and h.Grip:IsA("Attachment"), "Grip attachment missing")
+	check(h ~= nil and h.Name == LIMITS.RootName, "PrimaryPart is not " .. LIMITS.RootName)
+	if not h then
+		return false, string.format("FAIL %2d %-11s\n       - no PrimaryPart", tier, model.Name)
+	end
+
+	-- grip attachment: exists, at the handle centre, not rotated
+	local grip = h:FindFirstChild(LIMITS.RootAttachment)
+	check(grip ~= nil and grip:IsA("Attachment"), LIMITS.RootAttachment .. " attachment missing")
+	if grip and grip:IsA("Attachment") then
+		check(grip.Position.Magnitude < 0.001, "Grip is not at the handle centre")
+		check(grip.CFrame.Rotation:FuzzyEq(CFrame.identity, 0.001), "Grip is rotated")
+	end
 
 	local parts, emitters, lights, rate = 0, 0, 0, 0
-	local unwelded, anchored, collide, badLight, inGrip = 0, 0, 0, 0, 0
+	local anchored, collide, inGrip, sleeves, badSleeve = 0, 0, 0, 0, 0
+	local badLight, offEmitter, badJoint, disabledJoint = 0, 0, 0, 0
+	local allParts, neighbours = {}, {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			parts += 1
+			table.insert(allParts, d)
+			neighbours[d] = neighbours[d] or {}
 			if d.Anchored then anchored += 1 end
 			if d.CanCollide or d.CanQuery or d.CanTouch or not d.Massless then collide += 1 end
 			if d ~= h then
-				local joined = false
-				for _, j in d:GetChildren() do
-					if (j:IsA("WeldConstraint") or j:IsA("Weld")) and j.Part1 == d and j.Part0 ~= nil and j.Part0:IsDescendantOf(model) then joined = true end
+				local rel = h.CFrame:ToObjectSpace(d.CFrame)
+				local r = rel.Rotation
+				local halfX = (math.abs(r.RightVector.X) * d.Size.X + math.abs(r.UpVector.X) * d.Size.Y + math.abs(r.LookVector.X) * d.Size.Z) / 2
+				local entersGrip = math.abs(rel.Position.X) - halfX < LIMITS.GripHalfLength
+				if d:GetAttribute("IsGripSleeve") == true then
+					-- the one allowed sleeve: a cylinder on the handle axis, thin enough to hold
+					sleeves += 1
+					local coaxial = rel.Position.Magnitude < 0.001 and math.abs(r.RightVector.X) > 0.999
+					if not (d:IsA("Part") and d.Shape == Enum.PartType.Cylinder and coaxial and d.Size.Y <= LIMITS.MaxSleeveDiameter) then badSleeve += 1 end
+				elseif entersGrip then
+					inGrip += 1
 				end
-				if not joined then unwelded += 1 end
-				if h and d.Name ~= "GripSleeve" then
-					local rel = h.CFrame:ToObjectSpace(d.CFrame)
-					local r = rel.Rotation
-					local hx = (math.abs(r.RightVector.X) * d.Size.X + math.abs(r.UpVector.X) * d.Size.Y + math.abs(r.LookVector.X) * d.Size.Z) / 2
-					if math.abs(rel.Position.X) - hx < LIMITS.gripHalf then inGrip += 1 end
-				end
+			end
+		elseif d:IsA("WeldConstraint") or d:IsA("Weld") then
+			local a, b = d.Part0, d.Part1
+			if not (a and b and a:IsDescendantOf(model) and b:IsDescendantOf(model)) then
+				badJoint += 1
+			elseif not d.Enabled then
+				disabledJoint += 1
+			else
+				neighbours[a] = neighbours[a] or {}
+				neighbours[b] = neighbours[b] or {}
+				table.insert(neighbours[a], b)
+				table.insert(neighbours[b], a)
 			end
 		elseif d:IsA("ParticleEmitter") then
 			emitters += 1
 			rate += d.Rate
+			if SHARED.RequireEmittersEnabled and (not d.Enabled or d.Rate <= 0) then offEmitter += 1 end
 		elseif d:IsA("Light") then
 			lights += 1
-			if d:IsA("PointLight") and d.Shadows then badLight += 1 end
+			if d.ClassName ~= SHARED.AllowedLightClass or d.Shadows ~= SHARED.AllowLightShadows
+				or d.Brightness > SHARED.MaxLightBrightness + 1e-4 or (d:IsA("PointLight") and d.Range > SHARED.MaxLightRange + 1e-4) then
+				badLight += 1
+			end
 		end
 	end
-	local size = model:GetExtentsSize()
-	check(unwelded == 0, unwelded .. " part(s) without a weld to the model")
-	check(anchored == 0, anchored .. " anchored part(s) in the asset")
-	check(collide == 0, collide .. " part(s) with collision/query/touch on or not massless")
-	check(parts >= LIMITS.minParts and parts <= LIMITS.maxParts, "part count " .. parts .. " outside " .. LIMITS.minParts .. "-" .. LIMITS.maxParts)
-	check(size.X >= LIMITS.minLen and size.X <= LIMITS.maxLen, string.format("length %.2f outside %.1f-%.1f", size.X, LIMITS.minLen, LIMITS.maxLen))
-	check(size.Y <= LIMITS.maxAcross and size.Z <= LIMITS.maxAcross, string.format("height/depth %.2f x %.2f over %.1f", size.Y, size.Z, LIMITS.maxAcross))
-	check(emitters <= LIMITS.maxEmitters, emitters .. " emitters over " .. LIMITS.maxEmitters)
-	check(rate <= LIMITS.maxRate, "emitter rate " .. rate .. " over " .. LIMITS.maxRate)
-	check(lights <= LIMITS.maxLights and badLight == 0, lights .. " lights (max " .. LIMITS.maxLights .. "), " .. badLight .. " with shadows")
-	check(inGrip == 0, inGrip .. " part(s) inside the grip zone")
-	check(model:GetAttribute("Tier") == tier and model:GetAttribute("Version") == 2, "Tier/Version attribute wrong")
-	check(type(model:GetAttribute("HoldScale")) == "number", "HoldScale attribute missing")
 
-	local line = string.format("%-4s %2d %-11s parts=%3d weld=ok:%s grip=%s anchored=%d collide=%d emit=%d(%2d/s) lights=%d size=%.1fx%.1fx%.1f hold=%.2f/%.2f",
-		#fails == 0 and "PASS" or "FAIL", tier, model.Name, parts, tostring(unwelded == 0), tostring(inGrip == 0), anchored, collide,
-		emitters, rate, lights, size.X, size.Y, size.Z, model:GetAttribute("HoldScale") or 0, model:GetAttribute("HoldOffset") or 0)
+	-- one weld graph rooted at the handle: flood fill from the handle over enabled, in-model joints
+	local seen, queue, reached = { [h] = true }, { h }, 1
+	while #queue > 0 do
+		local p = table.remove(queue)
+		for _, q in neighbours[p] or {} do
+			if not seen[q] then
+				seen[q] = true
+				reached += 1
+				table.insert(queue, q)
+			end
+		end
+	end
+	local unreachable = parts - reached
+
+	local size = model:GetExtentsSize()
+	local holdScale, holdOffset = model:GetAttribute("HoldScale"), model:GetAttribute("HoldOffset")
+	check(unreachable == 0, unreachable .. " part(s) not connected to the handle through enabled welds")
+	check(badJoint == 0, badJoint .. " joint(s) with a missing or outside part")
+	check(disabledJoint == 0, disabledJoint .. " disabled joint(s)")
+	check(anchored == 0 or SHARED.AllowAnchoredParts, anchored .. " anchored part(s) in the asset")
+	check(collide == 0 or SHARED.AllowCollision, collide .. " part(s) with collision/query/touch on or not massless")
+	check(parts >= LIMITS.MinParts and parts <= LIMITS.MaxParts, "part count " .. parts .. " outside " .. LIMITS.MinParts .. "-" .. LIMITS.MaxParts)
+	check(size.X >= LIMITS.MinLength and size.X <= LIMITS.MaxLength, string.format("length %.2f outside %.1f-%.1f", size.X, LIMITS.MinLength, LIMITS.MaxLength))
+	check(size.Y <= LIMITS.MaxAcross and size.Z <= LIMITS.MaxAcross, string.format("height/depth %.2f x %.2f over %.1f", size.Y, size.Z, LIMITS.MaxAcross))
+	check(emitters <= LIMITS.MaxEmitters, emitters .. " emitters over " .. LIMITS.MaxEmitters)
+	check(rate <= LIMITS.MaxEmitterRate, "emitter rate " .. rate .. " over " .. LIMITS.MaxEmitterRate)
+	check(offEmitter == 0, offEmitter .. " emitter(s) disabled or with rate 0")
+	check(lights <= LIMITS.MaxLights, lights .. " lights over " .. LIMITS.MaxLights)
+	check(badLight == 0, badLight .. " light(s) of the wrong class, with shadows, or over range/brightness limits")
+	check(inGrip == 0, inGrip .. " part(s) inside the grip zone")
+	check(sleeves <= 1 and badSleeve == 0, sleeves .. " grip sleeve(s), " .. badSleeve .. " not a thin coaxial cylinder")
+	check(model:GetAttribute("Tier") == tier and model:GetAttribute("Version") == 2, "Tier/Version attribute wrong")
+	check(type(model:GetAttribute("TierId")) == "string" and type(model:GetAttribute("DisplayName")) == "string", "TierId/DisplayName attribute missing")
+	check(type(holdScale) == "number" and holdScale >= SHARED.HoldScaleMin and holdScale <= SHARED.HoldScaleMax,
+		"HoldScale " .. tostring(holdScale) .. " not a number in " .. SHARED.HoldScaleMin .. "-" .. SHARED.HoldScaleMax)
+	check(type(holdOffset) == "number" and math.abs(holdOffset) <= SHARED.HoldOffsetMaxAbs, "HoldOffset " .. tostring(holdOffset) .. " not a number within +-" .. SHARED.HoldOffsetMaxAbs)
+	if TEST == "validation" and tier == 3 then check(false, "forced failure (test hook)") end
+
+	local line = string.format("%-4s %2d %-11s parts=%3d graph=%d/%d joints(bad/off)=%d/%d grip=%s sleeve=%d anchored=%d collide=%d emit=%d(%2d/s,off %d) lights=%d(bad %d) size=%.1fx%.1fx%.1f hold=%.2f/%.2f",
+		#fails == 0 and "PASS" or "FAIL", tier, model.Name, parts, reached, parts, badJoint, disabledJoint, tostring(inGrip == 0), sleeves, anchored, collide,
+		emitters, rate, offEmitter, lights, badLight, size.X, size.Y, size.Z, tonumber(holdScale) or -1, tonumber(holdOffset) or -1)
 	for _, f in fails do line ..= "\n       - " .. f end
 	return #fails == 0, line
 end
 
+-- fingerprint of a container that must not change: count, names, classes, part placement
+local function snapshot(inst: Instance?): string
+	if not inst then return "missing" end
+	local n, acc = 0, 0
+	for _, d in inst:GetDescendants() do
+		n += 1
+		acc = (acc * 31 + #d.Name * 7 + #d.ClassName) % 2147483647
+		if d:IsA("BasePart") then
+			local p, s = d.Position, d.Size
+			acc = (acc + math.floor((p.X + p.Y * 3 + p.Z * 5 + s.X * 7 + s.Y * 11 + s.Z * 13) * 100)) % 2147483647
+		end
+	end
+	return n .. ":" .. acc
+end
+
 ---------------------------------------------------------------- transactional build
 -- 1 build everything into containers that are NOT in the DataModel
--- 2 validate every model
--- 3 only if all pass: parent the new containers, then remove the previous v2 ones
--- 4 on any error or failed check: destroy the temporary containers; the previous v2 stays as it was
--- Dumbbells_v1 and Workspace.Showcase are never referenced except for the presence check below.
+-- 2 validate every model, the showcase, and that v1 is unchanged
+-- 3 only if all pass: move the previous v2 containers aside under unique names, install BOTH new
+--   containers, verify the canonical references, and only then destroy the previous ones
+-- 4 any failure: destroy the new containers, restore the previous names; the previous v2 stays
+-- No yield happens between the first rename and the final verification.
 
 local equipment = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Equipment")
-assert(equipment:FindFirstChild("Dumbbells_v1"), "Dumbbells_v1 backup is missing; stopping before doing anything")
-local v1Before = #equipment.Dumbbells_v1:GetDescendants()
-local showcaseV1Before = workspace:FindFirstChild("Showcase") and #workspace.Showcase:GetDescendants() or -1
+if not equipment:FindFirstChild("Dumbbells_v1") then
+	return finish("BUILD FAILED - Dumbbells_v1 backup is missing; refusing to run. Nothing was built or changed.")
+end
+local v1Before, showV1Before = snapshot(equipment.Dumbbells_v1), snapshot(workspace:FindFirstChild("Showcase"))
+
+-- stale backups from an interrupted earlier run are reported, never destroyed
+local stale = {}
+for _, c in equipment:GetChildren() do
+	if c.Name:find("^Dumbbells_v2__") then table.insert(stale, c:GetFullName()) end
+end
+for _, c in workspace:GetChildren() do
+	if c.Name:find("^Showcase_v2__") then table.insert(stale, c:GetFullName()) end
+end
+local dupFolder, dupShow = 0, 0
+for _, c in equipment:GetChildren() do if c.Name == "Dumbbells_v2" then dupFolder += 1 end end
+for _, c in workspace:GetChildren() do if c.Name == "Showcase_v2" then dupShow += 1 end end
+if dupFolder > 1 or dupShow > 1 then
+	return finish(string.format("BUILD FAILED - %d containers named Dumbbells_v2 and %d named Showcase_v2 already exist; resolve by hand first. Nothing was built or changed.", dupFolder, dupShow))
+end
 
 local tempFolder = Instance.new("Folder")
 tempFolder.Name = "Dumbbells_v2"
 tempFolder:SetAttribute("Version", 2)
 tempFolder:SetAttribute("Status", "PROTOTYPE")
 local tempShow: Model? = nil
-local report = {}
 local allPass = true
 
 local function buildModels()
@@ -642,6 +752,7 @@ local function buildModels()
 		current.Name = t[1]
 		weldTarget, hasJoint, attachTo = {}, {}, nil
 		current.Parent = tempFolder -- tempFolder itself is outside the DataModel
+		if TEST == "build_error" and tier == 7 then error("forced build error (test hook)") end
 		t[3]()
 		for _, d in current:GetDescendants() do
 			if d:IsA("BasePart") and d ~= handlePart and not hasJoint[d] then
@@ -657,6 +768,24 @@ local function buildModels()
 		current:SetAttribute("Version", 2)
 		current:SetAttribute("HoldScale", t.hold[1])
 		current:SetAttribute("HoldOffset", t.hold[2])
+		if TEST == "defects" and tier == 3 then
+			-- one defect per added check; every one must show up as a FAIL reason
+			local firstWeld = current:FindFirstChildWhichIsA("WeldConstraint", true)
+			firstWeld.Enabled = false
+			local outside = Instance.new("WeldConstraint")
+			outside.Part0 = handlePart
+			outside.Part1 = Instance.new("Part")
+			outside.Parent = handlePart
+			P("GripSleeve", "Block", V3(0.5, 0.5, 0.5), CFrame.identity, rgb(255, 0, 0), M.Plastic) -- impostor: right name, no marker, no weld
+			local spot = Instance.new("SpotLight")
+			spot.Shadows = true
+			spot.Parent = handlePart
+			local e = current:FindFirstChildWhichIsA("ParticleEmitter", true)
+			if e then e.Enabled = false end
+			handlePart.Grip.Position = V3(0, 0.2, 0)
+			current:SetAttribute("HoldScale", 9)
+			current:SetAttribute("HoldOffset", "wide")
+		end
 		local ok, line = validate(current, tier)
 		if not ok then allPass = false end
 		table.insert(report, line)
@@ -722,6 +851,7 @@ local function buildShowcase()
 		m.PrimaryPart.Anchored = true
 		m:PivotTo(CFrame.new(O + V3(x, 5.6, -2)))
 		tag(m, "LPDisplay", { SpinSpeed = 0.45, FloatAmp = 0.25, FloatPeriod = 3.2, Phase = tier * 0.6 })
+		m:SetAttribute("ShowcaseRole", "Display")
 		m.Parent = show
 
 		local g = tempFolder[t[1]]:Clone()
@@ -740,65 +870,140 @@ local function buildShowcase()
 		g:ScaleTo(SCALE)
 		g.PrimaryPart.Anchored = true
 		g:PivotTo(CFrame.new(O + V3(x, 12.6, 13.5)))
+		g:SetAttribute("ShowcaseRole", "Silhouette")
 		g.Parent = show
 		task.wait()
 	end
 
-	local displays, silhouettes = 0, 0
+	-- showcase validation
+	local fails = {}
+	local displays, silhouettes, seenTier = 0, 0, {}
 	for _, c in show:GetChildren() do
-		if c:IsA("Model") and c.PrimaryPart and c.PrimaryPart.Anchored then
-			if CollectionService:HasTag(c, "LPDisplay") then displays += 1 else silhouettes += 1 end
+		if c:IsA("Model") then
+			local role, root = c:GetAttribute("ShowcaseRole"), c.PrimaryPart
+			local tierAttr = c:GetAttribute("Tier")
+			if not (root and root.Anchored) then table.insert(fails, c.Name .. ": root missing or not anchored") end
+			if type(tierAttr) ~= "number" or type(c:GetAttribute("DisplayName")) ~= "string" then table.insert(fails, c.Name .. ": Tier/DisplayName attribute missing") end
+			if role == "Display" then
+				displays += 1
+				seenTier[tierAttr] = (seenTier[tierAttr] or 0) + 1
+				if not CollectionService:HasTag(c, "LPDisplay") then table.insert(fails, c.Name .. ": LPDisplay tag missing") end
+				for _, a in { "SpinSpeed", "FloatAmp", "FloatPeriod", "Phase" } do
+					if type(c:GetAttribute(a)) ~= "number" then table.insert(fails, c.Name .. ": attribute " .. a .. " missing") end
+				end
+			elseif role == "Silhouette" then
+				silhouettes += 1
+				local leftovers = 0
+				if #CollectionService:GetTags(c) > 0 then leftovers += 1 end
+				for _, d in c:GetDescendants() do
+					if d:IsA("ParticleEmitter") or d:IsA("Light") or #CollectionService:GetTags(d) > 0 then leftovers += 1 end
+				end
+				if leftovers > 0 then table.insert(fails, c.Name .. ": " .. leftovers .. " emitter/light/tag left on a silhouette") end
+			else
+				table.insert(fails, c.Name .. ": unknown ShowcaseRole")
+			end
 		end
 	end
-	if displays ~= #TIERS or silhouettes ~= #TIERS then
-		allPass = false
-		table.insert(report, string.format("FAIL showcase: %d display, %d silhouette models (want %d each)", displays, silhouettes, #TIERS))
+	if displays ~= LIMITS.ExpectedCount or silhouettes ~= LIMITS.ExpectedCount then
+		table.insert(fails, string.format("%d display and %d silhouette models, want %d each", displays, silhouettes, LIMITS.ExpectedCount))
+	end
+	for tier = 1, LIMITS.ExpectedCount do
+		if seenTier[tier] ~= 1 then table.insert(fails, "tier " .. tier .. " appears " .. tostring(seenTier[tier] or 0) .. " times in the display row") end
+	end
+	if #fails == 0 then
+		table.insert(report, string.format("PASS showcase: %d display + %d silhouette models, anchored roots, attributes and tags correct", displays, silhouettes))
 	else
-		table.insert(report, string.format("PASS showcase: %d display + %d silhouette models, anchored roots", displays, silhouettes))
+		allPass = false
+		table.insert(report, "FAIL showcase:\n       - " .. table.concat(fails, "\n       - "))
 	end
 end
 
-local okBuild, err = pcall(function()
+local okBuild, buildErr = pcall(function()
 	buildModels()
+	if #tempFolder:GetChildren() ~= LIMITS.ExpectedCount then
+		allPass = false
+		table.insert(report, "FAIL set: " .. #tempFolder:GetChildren() .. " models built, want " .. LIMITS.ExpectedCount)
+	end
 	if allPass then buildShowcase() end
 end)
 
-local function discard(reason)
+-- v1 must be untouched; a difference is a validation failure, not a remark
+local v1After, showV1After = snapshot(equipment:FindFirstChild("Dumbbells_v1")), snapshot(workspace:FindFirstChild("Showcase"))
+local v1Same = v1After == v1Before and showV1After == showV1Before
+table.insert(report, string.format("%s untouched: Dumbbells_v1 %s -> %s | Workspace.Showcase %s -> %s", v1Same and "PASS" or "FAIL", v1Before, v1After, showV1Before, showV1After))
+if not v1Same then allPass = false end
+if #stale > 0 then
+	table.insert(report, "WARNING stale backup container(s) found and left alone - inspect and remove by hand: " .. table.concat(stale, ", "))
+end
+
+local function previousState()
+	return "previous Dumbbells_v2 in place: " .. tostring(equipment:FindFirstChild("Dumbbells_v2") ~= nil)
+		.. " | previous Showcase_v2 in place: " .. tostring(workspace:FindFirstChild("Showcase_v2") ~= nil)
+end
+local function discardNew()
 	tempFolder:Destroy()
 	if tempShow then tempShow:Destroy() end
-	table.insert(report, "RESULT: NOT APPLIED - " .. reason)
-	table.insert(report, "previous Dumbbells_v2 kept: " .. tostring(equipment:FindFirstChild("Dumbbells_v2") ~= nil)
-		.. " | previous Showcase_v2 kept: " .. tostring(workspace:FindFirstChild("Showcase_v2") ~= nil))
 end
 
 if not okBuild then
-	discard("error while building: " .. tostring(err))
+	discardNew()
+	table.insert(report, previousState())
+	return finish("BUILD FAILED - " .. tostring(buildErr) .. " | nothing was swapped")
 elseif not allPass then
-	discard("validation failed (see FAIL lines)")
-else
-	-- swap: the new containers go in first, the previous ones are removed only afterwards
-	local oldFolder = equipment:FindFirstChild("Dumbbells_v2")
-	local oldShow = workspace:FindFirstChild("Showcase_v2")
-	if oldFolder then oldFolder.Name = "Dumbbells_v2__previous" end
-	if oldShow then oldShow.Name = "Showcase_v2__previous" end
-	local okSwap, swapErr = pcall(function()
-		tempFolder.Parent = equipment
-		task.wait()
-		assert(tempShow).Parent = workspace
-	end)
-	if okSwap then
-		if oldFolder then oldFolder:Destroy() end
-		if oldShow then oldShow:Destroy() end
-		table.insert(report, "RESULT: APPLIED - Dumbbells_v2 and Showcase_v2 replaced")
-	else
-		tempFolder:Destroy()
-		if tempShow then tempShow:Destroy() end
-		if oldFolder then oldFolder.Name = "Dumbbells_v2" end
-		if oldShow then oldShow.Name = "Showcase_v2" end
-		table.insert(report, "RESULT: ROLLED BACK - swap failed: " .. tostring(swapErr))
-	end
+	discardNew()
+	table.insert(report, previousState())
+	return finish("VALIDATION FAILED - see FAIL lines | nothing was swapped")
 end
 
-table.insert(report, string.format("untouched check: Dumbbells_v1 descendants %d -> %d | Workspace.Showcase descendants %d -> %d",
-	v1Before, #equipment.Dumbbells_v1:GetDescendants(), showcaseV1Before, workspace:FindFirstChild("Showcase") and #workspace.Showcase:GetDescendants() or -1))
-return table.concat(report, "\n")
+---------------------------------------------------------------- swap (no yields from here to the verdict)
+local newShow = assert(tempShow)
+local uid = HttpService:GenerateGUID(false):gsub("-", ""):sub(1, 8)
+local oldFolder = equipment:FindFirstChild("Dumbbells_v2")
+local oldShow = workspace:FindFirstChild("Showcase_v2")
+local backupFolderName, backupShowName = "Dumbbells_v2__backup_" .. uid, "Showcase_v2__backup_" .. uid
+
+local stage = "rename previous"
+local okSwap, swapErr = pcall(function()
+	if oldFolder then oldFolder.Name = backupFolderName end
+	if oldShow then oldShow.Name = backupShowName end
+	stage = "install Dumbbells_v2"
+	tempFolder.Parent = equipment
+	if TEST == "swap_error" then error("forced swap error (test hook)") end
+	stage = "install Showcase_v2"
+	newShow.Parent = workspace
+	stage = "verify"
+	local nFolder, nShow = 0, 0
+	for _, c in equipment:GetChildren() do if c.Name == "Dumbbells_v2" then nFolder += 1 end end
+	for _, c in workspace:GetChildren() do if c.Name == "Showcase_v2" then nShow += 1 end end
+	assert(equipment:FindFirstChild("Dumbbells_v2") == tempFolder and nFolder == 1, "canonical Dumbbells_v2 is not the new folder")
+	assert(workspace:FindFirstChild("Showcase_v2") == newShow and nShow == 1, "canonical Showcase_v2 is not the new showcase")
+	assert(#tempFolder:GetChildren() == LIMITS.ExpectedCount, "new folder lost models")
+	for _, t in TIERS do
+		local m = tempFolder:FindFirstChild(t[1])
+		assert(m and m:IsA("Model") and m.PrimaryPart ~= nil, t[1] .. " missing after install")
+	end
+	assert(snapshot(equipment:FindFirstChild("Dumbbells_v1")) == v1Before, "Dumbbells_v1 changed during swap")
+	assert(snapshot(workspace:FindFirstChild("Showcase")) == showV1Before, "Workspace.Showcase changed during swap")
+end)
+
+if okSwap then
+	-- the replacement is installed and verified; only now are the previous containers removed
+	if oldFolder then oldFolder:Destroy() end
+	if oldShow then oldShow:Destroy() end
+	table.insert(report, "verified: canonical Dumbbells_v2 and Showcase_v2 are the new containers; previous ones removed after verification")
+	return finish("APPLIED - Dumbbells_v2 and Showcase_v2 replaced")
+end
+
+-- rollback: remove the new containers first, then give the previous ones their names back
+local okRollback, rollbackErr = pcall(function()
+	tempFolder:Destroy()
+	newShow:Destroy()
+	if oldFolder then oldFolder.Name = "Dumbbells_v2" end
+	if oldShow then oldShow.Name = "Showcase_v2" end
+	assert(equipment:FindFirstChild("Dumbbells_v2") == oldFolder, "previous Dumbbells_v2 not restored")
+	assert(workspace:FindFirstChild("Showcase_v2") == oldShow, "previous Showcase_v2 not restored")
+end)
+table.insert(report, "swap failed at stage '" .. stage .. "': " .. tostring(swapErr))
+table.insert(report, okRollback and ("rollback verified: " .. previousState())
+	or ("ROLLBACK INCOMPLETE: " .. tostring(rollbackErr) .. " | look for " .. backupFolderName .. " and " .. backupShowName .. " - they hold the previous version"))
+return finish("SWAP FAILED / ROLLED BACK" .. (okRollback and "" or " (INCOMPLETE - manual check needed)"))

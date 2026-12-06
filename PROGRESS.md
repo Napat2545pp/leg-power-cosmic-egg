@@ -14,7 +14,15 @@ TESTED in Studio: grip + welds on all ten, two tiers held by a character, motion
 Git: the work above is committed as `f8b0884`; pushed to `origin/feature/reference-study` together with the follow-up status commit (verify with `git log origin/feature/reference-study`). The models themselves are in the Studio place only, not in git.
 
 ### Dumbbells V2 review fix (2026-12-06, second pass)
-Builder made transactional with automated validation (TESTED incl. two forced failures). Crystal, Flame and Neon Energy reworked. All ten tiers hold-tested on an R15 rig and on the owner's avatar: scale 1.0, Galaxy +0.15 offset, no body intersection. `DisplayAnimator` rewritten (lazy, culled, 20 Hz pulses, stats). Lights toned down and checked with characters. Status remains **PROTOTYPE**; frame rate and mobile still NOT TESTED. Record: `Documentation/DUMBBELLS_V2.md` §8.
+Builder made transactional with automated validation (TESTED incl. two forced failures). Crystal, Flame and Neon Energy reworked. All ten tiers hold-tested on an R15 rig and on the owner's avatar: scale 1.0, Galaxy +0.15 offset, no body intersection. `DisplayAnimator` rewritten (lazy, culled, 20 Hz pulses, stats). Lights toned down and checked with characters. Status remains **PROTOTYPE**; frame rate and mobile still NOT TESTED. Record: `Documentation/DUMBBELLS_V2.md` §8. Committed as `a3e2e8c`.
+
+### Dumbbells V2 final QC gate (2026-12-06, third pass) - before Eggs
+The two paragraphs above are history; this is the current state. Status: **PROTOTYPE**, not approved, Eggs not started.
+- TESTED: hardened builder swap/rollback (5 failure paths + apply); extended validation (weld graph, joints, grip, sleeve, hold ranges, lights, emitters, showcase, v1 fingerprints); shared `AssetValidationConfig` (load and fail-closed); real stream-out/in ×4 for `DisplayAnimator`; idle carry on 5 body scales + owner avatar; static lift poses.
+- MEASURED: `DisplayAnimator` script cost for scenarios A/B/C on a render-throttled client.
+- NOT MEASURED / NOT DONE: frame rate (BUG-017), new capture set (BUG-028), mobile, layered clothing and catalogue accessories.
+- Findings: curl poses clip at scale 1.0, extended-arm lifts do not (BUG-027); equip code must `PivotTo` before welding (BUG-025).
+Record: `Documentation/DUMBBELLS_V2.md` §9. Committed with the owner's approval; not pushed at the time of writing.
 
 ## Collaboration setup (2026-12-06)
 
@@ -74,4 +82,4 @@ Known bugs: `BUG_REPORT.md`. Four dumbbell textures and one unknown asset id fai
 
 ## Next
 
-Owner review of Dumbbells V2 → remaining QC → Eggs → UI architecture. Paused, still to do later: Phase 2 — Farm World: real farm art (house, platforms, fences), rebuild the hub around the five farms, fix the title sign and portals.
+Owner review of Dumbbells V2 after the final QC gate (frame rate and captures need the Studio window visible: BUG-017, BUG-028) → owner approval → Eggs → UI architecture. Paused, still to do later: Phase 2 — Farm World: real farm art (house, platforms, fences), rebuild the hub around the five farms, fix the title sign and portals.

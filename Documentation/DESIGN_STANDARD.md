@@ -14,7 +14,7 @@ Where the reference study had no evidence (motion, NPCs, map overview, mobile la
 | TESTED | exercised in Studio and the actual result is recorded next to the claim |
 | APPROVED | accepted by the owner |
 
-TESTED is never written without a recorded result. APPROVED is only ever set by the owner. The older words (grey-box, first pass, tested/untested/planned) remain in historical entries.
+Four different things are kept apart in every record: **Code reviewed** (read, not run), **TESTED** (ran in Studio, output recorded), **NOT TESTED / NOT MEASURED** (with the reason), **APPROVED** (owner only). TESTED is never written without a recorded result. APPROVED is only ever set by the owner. The older words (grey-box, first pass, tested/untested/planned) remain in historical entries.
 
 ## 2. Rules that apply to everything
 
@@ -52,6 +52,17 @@ TESTED is never written without a recorded result. APPROVED is only ever set by 
 12. **Held items are tested per tier, on a character, by overlap query** - never one scale for all tiers by assumption. Scale and offset are stored on the asset (`HoldScale`, `HoldOffset`).
 13. **Cosmetic motion is client-only, tag-driven, one shared loop, lazily resolved** (StreamingEnabled delivers a Model before its parts), culled by distance, with its measured cost published.
 14. **Light on a held item must not wash out the holder**: checked in a capture with a character, not only on a pedestal.
+
+## 2c. Rules added after the final QC gate (2026-12-06)
+
+15. **Validation limits live in one synced config**, `Game/ReplicatedStorage/Config/AssetValidationConfig.luau`: `Shared` rules for all families, and one block per family (`Dumbbell` in use; `Egg` and `Pet` are proposals with no asset behind them). A family never inherits another family's part count or dimensions. A builder that cannot load the config fails without touching anything.
+16. **A builder swap is all-or-nothing**: previous containers are moved aside under a unique name, both new containers are installed, the canonical references are verified, and only then are the previous ones destroyed. No yield inside that block. Unknown backup containers are reported, never destroyed. The first output line is one of BUILD FAILED / VALIDATION FAILED / SWAP FAILED / ROLLED BACK / APPLIED.
+17. **A validation mismatch is a failure, never a remark** - including a change to the previous generation's backup.
+18. **Every builder ships its failure tests**: forced validation failure, injected real defects, forced build error, forced swap error; results are pasted into the asset record.
+19. **Weld graph, not weld presence**: every part must be reachable from the root part through enabled joints whose two parts are inside the model.
+20. **Equip order**: place a held model with `PivotTo` at the hand before creating the hold weld (BUG-025).
+21. **Cosmetic registries hold only what is in Workspace on this client**; templates in ReplicatedStorage are never referenced. Verified by a real stream-out / stream-in cycle before a family is accepted.
+22. **Frame-rate claims need an unthrottled, visible Studio window (or a device)**. Script cost measured on a throttled client is labelled as such and never presented as frame time.
 
 ## 3. QC checklist (every asset, results go to `ASSET_MANIFEST.md`)
 

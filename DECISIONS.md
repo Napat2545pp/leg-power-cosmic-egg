@@ -27,3 +27,12 @@ Newest at the bottom. Status: **accepted**, **open** (needs the owner), **supers
 - **Follow-up:** once D-012 is settled, each tier is converted to a single MeshPart with the same model contract (`Documentation/DUMBBELLS_V2.md` section 3), so game code does not change.
 - **Also decided:** cosmetic motion is tag-driven on the client (`DisplayAnimator`: `LPDisplay`, `LPPulse`, `LPSpin`); no remote, no data field, no server state was added.
 - **Open for the owner:** held size. At scale 1.0 a dumbbell is 3.3-5.8 studs long and the inner head touches the leg; 0.8 was tried for Divine. No value is fixed yet.
+
+## D-017 Asset validation limits live in a synced config module (2026-12-06)
+Decision: `Game/ReplicatedStorage/Config/AssetValidationConfig.luau` holds `Shared` rules and one limits block per asset family (`Dumbbell` in use; `Egg`, `Pet` as proposals without assets). Builders load it with `require(module:Clone())` and fail closed if it is missing.
+Why: the reviewer asked that limits not be buried in one builder and that eggs and pets not inherit dumbbell numbers. A ModuleScript under `Game/` is already carried into Studio by `tools/sync`, so the builder does not depend on an unsynced file; the fail-closed path was tested.
+Rejected: one generic limit set for all families (a pet and a dumbbell have different budgets); a JSON file read over HTTP at build time (extra moving part, not available to game code later).
+Status: accepted for dumbbells; Egg / Pet numbers are open for review.
+
+## D-018 Held size and lift pose are a design decision for the owner (2026-12-06, open)
+Measured in the QC gate: at `HoldScale` 1.0 the idle carry is clean on every body tested; curl-type lift poses clip on every body; extended-arm lifts (front raise with abduction, side raise, overhead press) are clean. Options: (a) keep 1.0 and specify the training animation as an extended-arm lift family; (b) shrink the item during curls; (c) accept clipping. Claude Code recommends (a); nothing was changed. Status: open - owner decides (BUG-016, BUG-027).
