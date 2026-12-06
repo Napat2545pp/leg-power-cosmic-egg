@@ -1,0 +1,107 @@
+# CHATGPT HANDOFF — LEG POWER: COSMIC EGG PET WORLD
+
+Last updated: 2026-12-06 by Claude Code. This file is meant to be enough on its own; details are in `ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`, `PROGRESS.md`.
+
+Status words: **tested** = ran in a Roblox Studio playtest and the result is recorded here. **untested** = code exists, never exercised. **planned** = nothing exists.
+
+## 1. What the game is
+
+An original Roblox simulator. Loop: train with dumbbells → Leg Power + XP → higher jumps → reach egg areas → hatch pets → place pets on your farm → passive coins → upgrades → new worlds → rebirth.
+One shared world per server, **max 5 players, 5 personal farms**; each farm has a house, pet display platforms and a training zone in front of it. Progression goes through 8 worlds from Greenland to Infinite Universe. Planned content: 12 eggs, 100+ pets, 10 dumbbell tiers, Robux monetisation through MarketplaceService.
+
+**Only the foundation exists.** There is no training, jumping, egg, pet, economy, world, rebirth, quest, monetisation or designed UI yet.
+
+## 2. Current phase
+
+Phase 1 (Foundation) — implemented and tested with one player in Studio, with the gaps listed in §7. Next is Phase 2 (Farm World). Current activity: collaboration setup (`CURRENT_TASK.md`).
+
+## 3. Architecture in short
+
+- Server-authoritative; clients send intents only.
+- Luau source lives on disk in `Game/`, mirroring the DataModel, and is pushed one-way into Studio by `tools/sync`.
+- Models, terrain, lighting exist **only inside the Studio place**, which is unsaved (`PlaceId 0`). They are not in this repository. A reviewer can see scripts and documents only.
+
+## 4. File locations
+
+| Path | What |
+|---|---|
+| `Game/ServerScriptService/Main.server.luau` | Server entry: remotes, join/leave flow, respawn, TeleportHome handler, Studio TestBridge |
+| `Game/ServerScriptService/Data/PlayerDataService.luau` | Profiles; Mock and Live modes; session lock; autosave; BindToClose |
+| `Game/ServerScriptService/Data/DataTemplate.luau` | Save shape |
+| `Game/ServerScriptService/Services/FarmService.luau` | Farm ownership, spawn point, teleport home, `IsOwner` |
+| `Game/ServerScriptService/GameSystems/FarmAllocator.luau` | Pure 5-plot allocator |
+| `Game/ServerScriptService/Security/RateLimiter.luau` | Token bucket per player per action |
+| `Game/ReplicatedStorage/Config/GameConfig.luau` | MaxPlayers 5, FarmCount 5, data settings, rate limits |
+| `Game/ReplicatedStorage/Modules/NumberFormat.luau` | `Short` (1.23M) and `Commas` |
+| `Game/StarterPlayer/StarterPlayerScripts/Client/Main.client.luau` | Client data copy + temporary debug HUD |
+| `tools/sync/build_bundle.py`, `tools/sync/studio_sync.luau` | Disk → Studio sync |
+| `Documentation/GAME_SYSTEMS.md` | System notes (overlaps `ARCHITECTURE.md`) |
+| `Documentation/GAME_DESIGN.md`, `Documentation/SYSTEM_ARCHITECTURE.md`, `TASKS.md` | **Obsolete** (first brief). Do not review against them. |
+
+Remotes (created at runtime in `ReplicatedStorage.Remotes`): `PlayerData` (server → client: `"Snapshot", data` / `"Set", field, value`), `TeleportHome` (client → server, no arguments, 1 per 3 s). No RemoteFunctions.
+
+## 5. Completed and tested (Studio playtest, 2026-12-06, one player, Mock data)
+
+Server checks, 27/27 passed:
+- Player gets Farm 1; `FarmId` attribute, farm `OwnerUserId`, sign text "<name>'s Farm"; other four farms unowned.
+- Spawned 4.1 studs from own `SpawnPoint`; respawned there after death.
+- `IsOwner` true for own farm, false for another.
+- `TeleportHome` service call returns the player to the farm.
+- Data: mode Mock; new profile equals template with `Stats.Joins == 1`; `Increment` +1500 → 1500; clamps at 0; rejects NaN; rejects non-number field; `Save` returns true.
+- `FarmAllocator` unit tests: users 101–105 get farms 1–5; a 6th is refused; assign is idempotent; release frees the plot; next user takes it; releasing an unknown user returns nil.
+- `RateLimiter`: first call allowed, immediate second blocked.
+- `NumberFormat`: `999 1K 1.23M 999.99K 1.5Qa 2Qi 1,234,567`.
+
+Client checks, 3/3 passed:
+- HUD showed `Farm #1`, `Coins 2.5K`, `Leg Power 1.23M` after server-side `Set`.
+- `TeleportHome` fired from the client brought the player home; a second fire inside the cooldown with junk arguments (`"junk", {1,2}, NaN`) did nothing; a fire after the cooldown worked.
+- Client sees 0 children in `ServerScriptService` and cannot see `ServerStorage.TestBridge`.
+
+No script errors in the output.
+
+## 6. Incomplete / not built
+
+- Every gameplay system beyond join → farm → spawn (see §1).
+- Designed UI. A Figma file exists (https://www.figma.com/design/SuQdvosdeBBrRw0V9tQ7E8) with a design system page and a Training Shop window; nothing from it is implemented in Luau.
+- Farm art: farms are grey-box Parts. Hub art (`Workspace.World.MainSpawn`) predates the 5-farm layout and is below the owner's quality bar.
+- Dumbbells: 10 first-pass generated meshes (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`), two off-concept, no VFX/animation/system.
+- Docs requested by the brief and not written: ART_DIRECTION, ASSET_MANIFEST, UI_DESIGN_SYSTEM, ANIMATION_MANIFEST, VFX_MANIFEST, WORLD_DESIGN, SECURITY_CHECKLIST.
+- Git: local repository with one commit on `main` and a `develop` branch at the same commit. `origin` is set and empty; pushing waits for the owner's approval. No `feature/*` branches yet.
+
+## 7. Untested — please review these with extra care
+
+1. **Live DataStore path** in `PlayerDataService.luau` (`loadLive`, `saveLive`, session lock, autosave loop, `BindToClose`). Never executed.
+2. Two or more real clients; leave-and-rejoin in one server.
+3. `reconcile` against an old or malformed save (only a fresh profile was loaded).
+4. Farm visuals: Studio screenshots came back black, so the blockouts were verified by attributes and positions, not by eye.
+
+## 8. Known bugs
+
+See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, BUG-002 place unsaved, BUG-003 MaxPlayers is 30 in place settings.
+
+## 9. Latest changes (2026-12-06)
+
+- Added the nine scripts in §4 and the sync tool.
+- Built `Workspace.Farms.Farm1..5` in Studio; set `Players.CharacterAutoLoads = false`.
+- Added `CLAUDE.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`, `.gitignore`; rewrote `README.md` and `PROGRESS.md` (previous versions kept in `Documentation/_archive/`).
+- No gameplay code changed during the documentation task.
+
+## 10. Important decisions
+
+Full list in `DECISIONS.md`. Ones worth a reviewer's opinion:
+- **D-004** own DataService instead of ProfileStore-style library.
+- **D-008** plain doubles for currency vs. the brief's "Qi+ without precision loss" (open).
+- **D-006** farm plot index is per session; farm contents will be saved in the profile.
+- **D-015** how Studio-only content gets into git (open).
+
+## 11. Recommended next task
+
+1. Owner: save the place, set Max Players 5, enable Studio API access, install git (or approve its install).
+2. Run the Live data tests (BUG-001) before any system that grants currency is built.
+3. Then Phase 2: farm art and hub rebuild around the five farms; in parallel decide D-008 before Phase 3 (training) starts granting Leg Power.
+
+## 12. Questions for the reviewer
+
+1. Is the session-lock logic in `loadLive` / `saveLive` sound? In particular: lock refresh only happens on save (every 60 s) against a 600 s timeout; and `Release` drops the profile from memory even if the final save failed.
+2. Should `PlayerData` replication move to path-based deltas now or when pets arrive?
+3. Preferred big-number representation for D-008?

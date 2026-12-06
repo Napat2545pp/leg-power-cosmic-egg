@@ -1,0 +1,65 @@
+# CURRENT TASK
+
+Last updated: 2026-12-06
+
+## Task
+Collaboration setup: inspect the project, write the collaboration documents, prepare git and the GitHub remote
+(`https://github.com/Napat2545pp/leg-power-cosmic-egg`). No commit and no push until the owner has reviewed and approved.
+
+## Update 2026-12-06 (latest): first commit made, not pushed
+
+- Owner signed in to GitHub; `git ls-remote origin` succeeded and returned nothing: the remote repository is empty.
+- Owner set `user.name` / `user.email` and approved the first commit.
+- First commit on `main` (26 files: documents, `Game/`, `tools/sync/`, `.gitignore`); `develop` created from the same commit.
+- **Not pushed.** Push needs separate approval. Planned push: `main` and `develop` to `origin`.
+- Next work goes on `feature/<name>` branches cut from `develop`.
+
+## Update 2026-12-06 (earlier): git installed, repo initialised, remote not yet reachable
+
+- Git 2.56.1 installed with winget (owner approved). Path: `C:\Program Files\Git\cmd\git.exe` (a new terminal is needed for `git` on PATH).
+- `git init -b main` in `D:\Roblox`; `origin` = `https://github.com/Napat2545pp/leg-power-cosmic-egg.git`.
+- `git status`: no commits; everything untracked (`.gitignore`, 7 root documents, `TASKS.md`, `Documentation/`, `Game/`, `tools/`); `tools/sync/out/` ignored as intended.
+- `git ls-remote origin` failed: GitHub asks for a username, i.e. the repository is private or does not exist. Sign-in is the owner's step; remote history is still unknown.
+- `user.name` / `user.email` are not configured; required before the first commit.
+- **No commit, no branch other than `main`, no push.**
+
+Waiting on the owner: (1) sign in to GitHub for git, (2) set commit name/email, (3) review, then approve the first commit, (4) approve the push separately.
+
+---
+The section below is the earlier state of this task, kept for history.
+
+## Status: documents done, git blocked
+
+| Step | State |
+|---|---|
+| Inspect disk project | Done — 9 Luau files, 2 sync tools, 6 documents (before this task) |
+| Inspect Studio place | Done — see `ARCHITECTURE.md` §2 |
+| Write CLAUDE.md, CHATGPT_HANDOFF.md, CURRENT_TASK.md, ARCHITECTURE.md, DECISIONS.md, BUG_REPORT.md | Done |
+| Update README.md, PROGRESS.md | Done; previous versions copied to `Documentation/_archive/` |
+| `.gitignore` | Done |
+| `git status` | **Not possible** — git is not installed (not on PATH, not in the usual install folders). No `.git` folder exists. |
+| Connect remote | **Blocked** by the above |
+| Remote repository check | GitHub's public API returned 404 for the repository: it is private, or the name differs, or it does not exist yet |
+
+## Changed files in this task
+New: `CLAUDE.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`, `.gitignore`, `Documentation/_archive/README_2026-12-05.md`, `Documentation/_archive/PROGRESS_2026-12-06_phase1.md`.
+Rewritten: `README.md`, `PROGRESS.md`.
+Untouched: everything under `Game/`, `tools/`, and the three obsolete documents (`TASKS.md`, `Documentation/GAME_DESIGN.md`, `Documentation/SYSTEM_ARCHITECTURE.md`).
+Studio: nothing changed (read-only inspection).
+
+## Tests in this task
+None needed (no code change). Inspection results are recorded in `ARCHITECTURE.md` and `BUG_REPORT.md`.
+
+## Waiting on the owner
+1. Approve installing git (`winget install --id Git.Git -e`) or install it yourself.
+2. Confirm the repository exists, whether it is private, and whether it already has commits.
+3. Review the documents; then approve the first commit, and separately the first push.
+
+## Planned git steps once unblocked (nothing here runs without approval)
+1. `git init -b main`, `git remote add origin <url>`, `git fetch` to see whether the remote already has history.
+2. If the remote has commits: stop and report; do not overwrite.
+3. After approval: first commit on `main`, create `develop`, later work on `feature/*`.
+4. Push only after separate approval.
+
+## After this task
+Phase 2 — Farm World (see `PROGRESS.md`).
