@@ -66,7 +66,7 @@ No script errors in the output.
 - Farm art: farms are grey-box Parts. Hub art (`Workspace.World.MainSpawn`) predates the 5-farm layout and is below the owner's quality bar.
 - Dumbbells: 10 first-pass generated meshes (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`), two off-concept, no VFX/animation/system.
 - Docs requested by the brief and not written: SECURITY_CHECKLIST only (the other six now exist in `Documentation/`).
-- Git (verified 2026-12-06 with `git ls-remote origin`): `main` and `develop` at `fcb5f4e`; `feature/reference-study` at `b400b82`; all three on `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`). `feature/farm-world` (`a06ebf0`) exists only as a local branch name; its commit is inside `feature/reference-study`.
+- Git (verified 2026-12-06 with `git ls-remote origin`): `main` and `develop` at `fcb5f4e`; `feature/reference-study` at `f8b0884` plus one status-document commit on top; all three on `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`). `feature/farm-world` (`a06ebf0`) exists only as a local branch name; its commit is inside `feature/reference-study`.
 
 ## 7. Untested — please review these with extra care
 
@@ -89,7 +89,7 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 ### Later on 2026-12-06 — Reference Map system
 - Added `REFERENCE_SCREENSHOTS/` (six PNG captures of the current map, folders for owner references) and `REFERENCE_ANALYSIS.md` (please answer in the format of its §5).
 - Captures revealed BUG-013: farm pads, pet platforms and training mats are covered by terrain grass. The Phase 1 farm "blockout" therefore works logically (spawn, ownership) but is not visually usable. §7 item 4 is resolved: the farms were seen and are faulty.
-- Phase 2 was started (branch `feature/farm-world`) and paused by the owner before any map change. These additions are uncommitted.
+- Phase 2 was started (branch `feature/farm-world`) and paused by the owner before any map change. (Written as "uncommitted" at the time; committed as `a06ebf0`, now on GitHub inside `feature/reference-study`.)
 
 ### Later on 2026-12-06 — Reference study & visual direction (documents only)
 - `REFERENCE_STUDY/` holds 20 unmodified owner screenshots of the reference experience (style reference only; not to be copied; keep out of a public repo).
@@ -104,7 +104,8 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 - Everything in the manifests is status "none" except what `ASSET_MANIFEST.md` lists as existing (13 generated meshes, grey-box farms, first-pass hub, a Figma draft).
 - Reviewer attention: `WORLD_DESIGN.md` §2 proposes worlds 2–8 as separate streamed areas in one place with jump-validated first arrival, and §5 lists what is unproven (one place vs. TeleportService, per-client lighting). `UI_DESIGN_SYSTEM.md` is a draft pending more owner references; no typeface is chosen.
 
-### Latest on 2026-12-06 — Dumbbells V2 prototype (uncommitted; reviewer cannot see it on GitHub until the owner approves a commit)
+### Latest on 2026-12-06 — Dumbbells V2 prototype (committed as `f8b0884`; pushed to `origin/feature/reference-study` together with the follow-up status commit (verify with `git log origin/feature/reference-study`))
+- What a reviewer can and cannot see: the 3D models are **not** in this repository; they exist only in the owner's unsaved Studio place. In git are the builder script that generates them, the animator script, the documents and 8 PNG captures in `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06/`.
 - Status vocabulary changed to NOT STARTED / IN PROGRESS / PROTOTYPE / IMPLEMENTED / TESTED / APPROVED (`Documentation/DESIGN_STANDARD.md`).
 - New code: `tools/builders/build_dumbbells_v2.luau` (Edit-mode builder, creates only `Dumbbells_v2` and `Showcase_v2`), `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau` (cosmetic, tag-driven, no remotes). No server code, remote, or data shape changed.
 - Built in Studio: 10 dumbbells, 52–146 parts each, each with `Handle` + `Grip`; tiers and hero features in `Documentation/DUMBBELLS_V2.md` §4. v1 kept as backup.

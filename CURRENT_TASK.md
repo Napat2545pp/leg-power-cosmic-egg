@@ -16,12 +16,12 @@ Status words now follow `Documentation/DESIGN_STANDARD.md` §1 (NOT STARTED / IN
 | 5 QC | Done for what could be checked; results in `ASSET_MANIFEST.md`. Performance and mobile **not** tested. |
 | 6 Docs | This file, PROGRESS, CHATGPT_HANDOFF, ASSET/ANIMATION/VFX manifests, BUG_REPORT (015–020), DECISIONS (D-016). |
 
-Changed files (all uncommitted on `feature/reference-study`; no commit or push without the owner's approval):
+Changed files (committed as `f8b0884`; pushed to `origin/feature/reference-study` together with the follow-up status commit (verify with `git log origin/feature/reference-study`); the owner approved both the commit and the push of this branch only - no merge into `main` or `develop`):
 - New: `Documentation/DESIGN_STANDARD.md`, `Documentation/DUMBBELLS_V2.md`, `tools/builders/build_dumbbells_v2.luau`, `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau`, `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06/` (8 PNG).
 - Edited: `CURRENT_TASK.md`, `PROGRESS.md`, `CHATGPT_HANDOFF.md`, `DECISIONS.md`, `BUG_REPORT.md`, `Documentation/ASSET_MANIFEST.md`, `ANIMATION_MANIFEST.md`, `VFX_MANIFEST.md`.
 - Studio (unsaved place): added `Dumbbells_v2`, `Showcase_v2`, client script `DisplayAnimator`. No existing instance, remote, data field or game system was changed.
 
-Waiting on the owner: look at `Workspace.Showcase_v2` in Studio and approve / reject per tier; decide hold scale (BUG-016); approval to commit; save the place (still PlaceId 0 — the new models exist only in the open Studio session).
+Waiting on the owner: look at `Workspace.Showcase_v2` in Studio and approve / reject per tier; decide hold scale (BUG-016); save the place (still PlaceId 0 — the new models exist only in the open Studio session).
 
 Next, in order: fix what the owner rejects → remaining QC (performance with a focused window, phone, all tiers in hand, shop thumbnail) → Eggs → Phase 4 UI architecture.
 
@@ -31,7 +31,7 @@ Next, in order: fix what the owner rejects → remaining QC (performance with a 
 | Branch | Commit | On GitHub |
 |---|---|---|
 | `main`, `develop` | `fcb5f4e` | yes |
-| `feature/reference-study` (current) | `b400b82` | yes, in sync |
+| `feature/reference-study` (current) | `f8b0884` (Dumbbells V2) + one status-document commit on top | yes, pushed 2026-12-06 with the owner's approval |
 | `feature/farm-world` | `a06ebf0` | local branch name only; the commit itself is contained in `feature/reference-study` |
 
 Older entries below that say "not pushed" or "uncommitted" describe the moment they were written and are kept as history.
@@ -64,7 +64,7 @@ Waiting on the owner: more UI references; video of motion; confirm the reference
 ---
 Earlier entries below are history.
 
-## Now: Reference Map system — done, uncommitted; Phase 2 paused
+## History: Reference Map system — done (written as "uncommitted"; later committed as `a06ebf0`); Phase 2 paused
 
 Owner instruction: prepare a reference-screenshot system; do not edit the map or create models; no push without permission.
 
