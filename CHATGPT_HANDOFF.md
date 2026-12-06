@@ -66,7 +66,7 @@ No script errors in the output.
 - Farm art: farms are grey-box Parts. Hub art (`Workspace.World.MainSpawn`) predates the 5-farm layout and is below the owner's quality bar.
 - Dumbbells: 10 first-pass generated meshes (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`), two off-concept, no VFX/animation/system.
 - Docs requested by the brief and not written: ART_DIRECTION, ASSET_MANIFEST, UI_DESIGN_SYSTEM, ANIMATION_MANIFEST, VFX_MANIFEST, WORLD_DESIGN, SECURITY_CHECKLIST.
-- Git: local repository with one commit on `main` and a `develop` branch at the same commit. `origin` is set and empty; pushing waits for the owner's approval. No `feature/*` branches yet.
+- Git: local repository with one commit on `main` and a `develop` branch at the same commit. Both are pushed to `origin` (`https://github.com/Napat2545pp/leg-power-cosmic-egg`) at `fcb5f4e`. No `feature/*` branches yet.
 
 ## 7. Untested — please review these with extra care
 
@@ -85,6 +85,11 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 - Built `Workspace.Farms.Farm1..5` in Studio; set `Players.CharacterAutoLoads = false`.
 - Added `CLAUDE.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`, `.gitignore`; rewrote `README.md` and `PROGRESS.md` (previous versions kept in `Documentation/_archive/`).
 - No gameplay code changed during the documentation task.
+
+### Later on 2026-12-06 — Reference Map system
+- Added `REFERENCE_SCREENSHOTS/` (six PNG captures of the current map, folders for owner references) and `REFERENCE_ANALYSIS.md` (please answer in the format of its §5).
+- Captures revealed BUG-013: farm pads, pet platforms and training mats are covered by terrain grass. The Phase 1 farm "blockout" therefore works logically (spawn, ownership) but is not visually usable. §7 item 4 is resolved: the farms were seen and are faulty.
+- Phase 2 was started (branch `feature/farm-world`) and paused by the owner before any map change. These additions are uncommitted.
 
 ## 10. Important decisions
 

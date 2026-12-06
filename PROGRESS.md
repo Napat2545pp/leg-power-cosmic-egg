@@ -9,7 +9,11 @@ Implemented systems are described in `Documentation/GAME_SYSTEMS.md`.
 ## Collaboration setup (2026-12-06)
 
 Documents for an external reviewer were added: `CLAUDE.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`; `README.md` rewritten; `.gitignore` added. Earlier README/PROGRESS are in `Documentation/_archive/`.
-Git 2.56.1 is installed; `D:\Roblox` is a repository on `main` with `origin` set to the owner's GitHub URL. The remote was checked after the owner signed in and is empty. First commit made on `main`, `develop` created from it. **Nothing pushed yet.**
+Git 2.56.1 is installed; `D:\Roblox` is a repository on `main` with `origin` set to the owner's GitHub URL. The remote was checked after the owner signed in and is empty. First commit `fcb5f4e` is on `main` and `develop`, both pushed to GitHub on 2026-12-06 with the owner's approval.
+
+## Reference Map system (2026-12-06)
+
+`REFERENCE_SCREENSHOTS/` holds six PNG captures of the current map and empty folders for the owner's reference images; `REFERENCE_ANALYSIS.md` is the shared analysis document for the reviewer. Captures showed that farm pads and training mats are buried under terrain grass (BUG-013). Phase 2 is paused at the owner's request; the map was not changed.
 
 ## Phase 1 — Foundation
 
@@ -21,7 +25,7 @@ Git 2.56.1 is installed; `D:\Roblox` is a repository on `main` with `origin` set
 | Rate limiting + junk-argument handling on the one client remote | **Tested**. |
 | Data system, Mock mode (load, set, increment, save, client copy) | **Tested**. Rejoin-restore not tested (needs a second join in one server). |
 | Data system, Live mode (DataStore, session lock, autosave, BindToClose) | Written, **untested** — place is unpublished. |
-| Shared map blockout: 5 farms with house, 4 pet platforms, training zone in front | Built from plain Parts. **Not checked by eye**: every 3D screenshot this session came back black (the HUD rendered, the world did not). |
+| Shared map blockout: 5 farms with house, 4 pet platforms, training zone in front | Built from plain Parts. **Checked by eye later and found faulty**: pads, platforms and training mats are hidden under terrain grass; only houses, posts and signs show (BUG-013). |
 | 5-player cap | Enforced by the server (6th player is kicked: no free farm). `Players.MaxPlayers` is still 30 — it is read-only from scripts and must be set in Game Settings. |
 | Debug HUD (farm, coins, gems, leg power, level, home button) | **Tested**. Temporary; not the designed UI. |
 
@@ -48,7 +52,6 @@ Not done: Luau design spec, real mobile layout, prototype click-test, update to 
 3. Game Settings → Security → Enable Studio Access to API Services (to test Live data).
 4. `asset:read` / `asset:write` MCP scopes (to upload Blender meshes).
 5. Decide on paid Luck multipliers (Roblox paid-random-item rules).
-6. Approve the first push (`main` and `develop`) to GitHub.
 7. Optional: install Rojo CLI.
 
 Known bugs: `BUG_REPORT.md`. Four dumbbell textures and one unknown asset id fail to load in playtests (BUG-004, BUG-005).

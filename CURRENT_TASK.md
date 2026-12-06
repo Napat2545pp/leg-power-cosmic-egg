@@ -2,11 +2,40 @@
 
 Last updated: 2026-12-06
 
+## Now: Reference Map system — done, uncommitted; Phase 2 paused
+
+Owner instruction: prepare a reference-screenshot system; do not edit the map or create models; no push without permission.
+
+Done:
+- Studio MCP `screen_capture` works again (needs a visible Studio window, one request at a time; limits in `REFERENCE_SCREENSHOTS/README.md`).
+- Six captures of the current map saved as PNG in `REFERENCE_SCREENSHOTS/current_map/2026-12-06/` (top, 2 oblique, 2 player-level, 1 close). Each file was reopened and decoded: 1244×753, valid PNG signature, non-black.
+- Folders for future owner references: `REFERENCE_SCREENSHOTS/owner_references/{map,ui,assets}/`.
+- `REFERENCE_ANALYSIS.md` created: context, capture table, developer's reading, tables for the reviewer and a fixed response format.
+- New bugs from the captures: BUG-013 (farm pads and training mats hidden under grass), BUG-014 (trees inside farm plots). BUG-006 (black screenshots) explained.
+
+Not done / limits: no Play-mode capture with character and HUD, no training-zone close-up, no dumbbell showcase capture, no mobile aspect ratio.
+
+Map and models: **not changed**. Code: not changed.
+
+Git: on branch `feature/farm-world` (cut from `develop`). Uncommitted: `REFERENCE_SCREENSHOTS/`, `REFERENCE_ANALYSIS.md`, and edits to `BUG_REPORT.md`, `CURRENT_TASK.md`, `PROGRESS.md`, `CHATGPT_HANDOFF.md`. Nothing committed or pushed since `fcb5f4e`.
+
+Waiting on the owner: reference images, approval to commit, and the go-ahead to resume Phase 2 (which should start with BUG-013).
+
+---
+Earlier entries below are history.
+
 ## Task
 Collaboration setup: inspect the project, write the collaboration documents, prepare git and the GitHub remote
 (`https://github.com/Napat2545pp/leg-power-cosmic-egg`). No commit and no push until the owner has reviewed and approved.
 
-## Update 2026-12-06 (latest): first commit made, not pushed
+## Update 2026-12-06 (final): pushed — collaboration setup complete
+
+- Owner approved the push. `main` and `develop` are on `origin` at `fcb5f4e`, both tracking their remote branches.
+- Verified with `git ls-remote origin`: `HEAD`, `refs/heads/main`, `refs/heads/develop` all at `fcb5f4e`.
+- This note and the matching lines in `PROGRESS.md` / `CHATGPT_HANDOFF.md` were written after the push and are uncommitted; they go in with the next commit on a `feature/*` branch.
+- Next task: Phase 2 — Farm World, on `feature/farm-world` cut from `develop`. Each new commit and push still needs the owner's approval.
+
+## Update 2026-12-06: first commit made, not pushed
 
 - Owner signed in to GitHub; `git ls-remote origin` succeeded and returned nothing: the remote repository is empty.
 - Owner set `user.name` / `user.email` and approved the first commit.
