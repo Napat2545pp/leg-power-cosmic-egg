@@ -564,6 +564,8 @@ local TIERS = {
 --   shared.LP_BUILDER_TEST = "rollback_fail"              swap error, then the name restore is made to fail
 --   shared.LP_BUILDER_TEST = "backup_collision"           first backup suffix is forced to QCTEST00 (create that container first);
 --                                                         this mode ends in APPLIED if everything else is healthy
+--   shared.LP_BUILDER_TEST = "backup_exhaustion"          all eight suffixes are forced to QCEXH01..QCEXH08 (create those eight
+--                                                         containers first); the normal collision check then finds no free name
 -- The flag is read once and cleared, so a forgotten flag cannot affect the next run.
 local TEST: string? = shared.LP_BUILDER_TEST
 shared.LP_BUILDER_TEST = nil
@@ -1187,6 +1189,7 @@ local collisions = {}
 for attempt = 1, 8 do
 	local candidate = HttpService:GenerateGUID(false):gsub("-", ""):sub(1, 8)
 	if TEST == "backup_collision" and attempt == 1 then candidate = "QCTEST00" end
+	if TEST == "backup_exhaustion" then candidate = "QCEXH0" .. attempt end
 	if equipment:FindFirstChild("Dumbbells_v2__backup_" .. candidate) or workspace:FindFirstChild("Showcase_v2__backup_" .. candidate) then
 		table.insert(collisions, candidate)
 	else

@@ -24,14 +24,33 @@ The two paragraphs above are history; this is the current state. Status: **PROTO
 - Findings: curl poses clip at scale 1.0, extended-arm lifts do not (BUG-027); equip code must `PivotTo` before welding (BUG-025).
 Record: `Documentation/DUMBBELLS_V2.md` §9. Committed as `f84bf73` and **pushed** to `origin/feature/reference-study`.
 
-### Dumbbells V2 QC hardening (2026-12-06, fourth pass) - current state
+### Dumbbells V2 QC hardening (2026-12-06, fourth pass)
 Answers the review of `f84bf73`. Status: **PROTOTYPE**, not approved, Eggs not started.
 - TESTED: canonical `snapshot()` (self-test 78/78); joint allowlist with injected unsupported joints and disconnected parts; five more builder failure paths including a failed rollback with manual recovery and a backup-name collision.
 - MEASURED: `DisplayAnimator` script cost at 10 / 50 / 100 / 250 simulated models on a render-throttled client; registry exact; 5 s rescan kept.
 - Config only: Egg / Pet per-asset proposals revised (30 parts max); active-pet and VFX budgets added as separate proposals.
 - Docs: BUG-027 / D-018 per-pose wording; D-019..D-021; BUG-030, BUG-031.
 - NOT MEASURED: frame rate (BUG-017). NOT DONE: capture set (BUG-028). NOT TESTED: mobile, layered clothing, accessories.
-Record: `Documentation/DUMBBELLS_V2.md` §10. Committed with the owner's approval; not pushed at the time of writing.
+Record: `Documentation/DUMBBELLS_V2.md` §10. Committed as `e43c32c` and **pushed** to `origin/feature/reference-study` (parent `f84bf73`).
+
+### Dumbbells V2 status sync + BUG-031 test (2026-12-06, fifth pass) - current state
+This block is the current one; the passes above are history.
+
+| Item | Current value (verified 2026-12-06 with `git status`, `git rev-parse`, `git ls-remote origin`) |
+|---|---|
+| Current branch | `feature/reference-study` |
+| Current remote commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) |
+| Push status | **PUSHED** to `origin/feature/reference-study` |
+| Parent commit | `f84bf73209e5c6db524e7e5a5c786d42fcbc8145` (`f84bf73`) |
+| Merges | None. Not merged into `main` or `develop` (both at `fcb5f4e`) |
+| Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
+| Eggs / Pets | **NOT STARTED** |
+
+Changes made after `e43c32c` (status sync + BUG-031 test, fifth pass) are not part of that commit. A commit cannot name its own hash, so: if `git log` shows a commit after `e43c32c`, it contains only that pass; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
+
+- Docs: every current-status section now states `e43c32c` as pushed; older "not pushed" wording remains only inside entries marked historical.
+- TESTED: builder branch "no free backup name after 8 attempts" (BUG-031) with the new isolated hook `backup_exhaustion`: 11/11 checks PASS. Record: `Documentation/DUMBBELLS_V2.md` §11.
+- Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not enforced. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio.
 
 ## Collaboration setup (2026-12-06)
 

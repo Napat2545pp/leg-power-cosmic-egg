@@ -1,6 +1,6 @@
 # DUMBBELLS V2 — build plan and record
 
-Created 2026-12-06. **Read order:** §10 (QC hardening, fourth pass, current) → §9 (final QC gate) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **PROTOTYPE**, not approved by the owner.
+Created 2026-12-06. **Read order:** §11 (current status + backup-name exhaustion test) → §10 (QC hardening, fourth pass) → §9 (final QC gate) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **PROTOTYPE**, not approved by the owner.
 
 ## 1. Why v2
 v1 (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`) is ten generated meshes with inconsistent size and orientation, four failing textures (BUG-005), two off-concept tiers, no grip point, no VFX. v1 is **kept untouched as backup**.
@@ -297,7 +297,7 @@ No silhouette or part was changed in this pass (no defect was found that justifi
 
 ## 10. QC hardening, fourth pass (2026-12-06) - answers the review of `f84bf73`
 
-Reviewed state: commit `f84bf73` (pushed to `origin/feature/reference-study`). Status after this pass: still **PROTOTYPE**, not approved. No model geometry changed. No egg, pet, gameplay system, remote, data field or UI was created or changed. Everything marked TESTED below was executed in Studio in this pass.
+Reviewed state: commit `f84bf73`. This pass itself is commit `e43c32c`, pushed to `origin/feature/reference-study` (current git status: §11.1). Status after this pass: still **PROTOTYPE**, not approved. No model geometry changed. No egg, pet, gameplay system, remote, data field or UI was created or changed. Everything marked TESTED below was executed in Studio in this pass.
 
 ### 10.1 snapshot() - canonical, compared in full - TESTED
 The rolling hash is gone. `snapshot(root)` now writes one text line per instance (root included): path from the root, class, the properties listed for its class, attributes, tags. Lines are sorted; two snapshots are compared as whole strings. The short label in reports (`31 entries/8336 chars/f75179f4`) is for reading only and decides nothing.
@@ -351,7 +351,7 @@ FAIL  3 PowerCore   parts= 63 graph=59/63 joints(bad/off)=1/1 grip=false sleeve=
 The 4 unreachable parts are: the part whose weld was disabled, the impostor sleeve, the orphan, and the Motor6D-only part. Normal run afterwards: PASS x10, `graph=n/n`, `joints(bad/off)=0/0`.
 
 ### 10.3 Builder failure paths - TESTED (each row executed in Studio, Edit mode)
-Rollback now runs every step even if an earlier one fails, never destroys a previous container, and prints the exact manual recovery when it cannot verify the restore. Backup names: a suffix whose name already exists is never reused; another suffix is drawn (8 attempts, then `SWAP FAILED - no free backup name`, nothing changed - that last branch is **Code reviewed only, NOT TESTED**).
+Rollback now runs every step even if an earlier one fails, never destroys a previous container, and prints the exact manual recovery when it cannot verify the restore. Backup names: a suffix whose name already exists is never reused; another suffix is drawn (8 attempts, then `SWAP FAILED - no free backup name`, nothing changed - that last branch was Code reviewed only in this pass and is **TESTED in §11.2**).
 
 | Test mode | First line | Old `Dumbbells_v2` instance survived | Old `Showcase_v2` instance survived | Canonical names restored | Backup objects left | Manual recovery |
 |---|---|---|---|---|---|---|
@@ -401,3 +401,56 @@ Kept apart from the per-asset limits, in `ActiveBudgets` (also `PROPOSAL`): per-
 
 ### 10.6 Still open after this pass
 Frame rate **NOT MEASURED** (BUG-017) and the new capture set **NOT DONE** (BUG-028): the Studio window was minimised for the whole pass. Mobile, layered clothing and catalogue accessories **NOT TESTED**. Owner approval: none - status **PROTOTYPE**.
+
+## 11. Status sync and backup-name exhaustion test, fifth pass (2026-12-06) - answers the review of `e43c32c`
+
+### 11.1 Current status
+| Item | Current value (verified 2026-12-06 with `git status`, `git rev-parse`, `git ls-remote origin`) |
+|---|---|
+| Current branch | `feature/reference-study` |
+| Current remote commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) |
+| Push status | **PUSHED** to `origin/feature/reference-study` |
+| Parent commit | `f84bf73209e5c6db524e7e5a5c786d42fcbc8145` (`f84bf73`) |
+| Merges | None. Not merged into `main` or `develop` (both at `fcb5f4e`) |
+| Dumbbells V2 | **PROTOTYPE** - awaiting owner approval |
+| Eggs / Pets | **NOT STARTED** |
+
+Changes made after `e43c32c` (status sync + BUG-031 test, fifth pass) are not part of that commit. A commit cannot name its own hash, so: if `git log` shows a commit after `e43c32c`, it contains only that pass; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
+
+### 11.2 BUG-031 "no free backup name after 8 attempts" - TESTED (Studio, Edit mode)
+Feasibility: the branch runs before any rename, inside a build that only creates temporary containers, so it can be reached safely if all eight candidates collide. Random suffixes cannot be made to collide, so one hook line was added inside the existing loop; the collision check, the 8-attempt limit and the exit path are the normal code:
+```lua
+if TEST == "backup_exhaustion" then candidate = "QCEXH0" .. attempt end
+```
+Harness (command bar, not in git): refuses to run if any `QCEXH` name exists; creates eight dummy folders, each with an attribute and a `Marker` child - `Dumbbells_v2__backup_QCEXH01/03/05/07` in `ReplicatedStorage.Assets.Equipment`, `Showcase_v2__backup_QCEXH02/04/06/08` in `Workspace` (both sides of the check); records instance debug ids; runs the builder with the hook; checks; destroys only its own eight dummies.
+
+Builder output (17 lines; first two, then every line that mentions backup / previous / untouched):
+```
+RESULT: SWAP FAILED - no free backup name after 8 attempts | nothing was swapped, previous version untouched
+TEST MODE: backup_exhaustion
+PASS untouched (full canonical snapshot compared): Dumbbells_v1 31 entries/8336 chars/f75179f4 -> 31 entries/8336 chars/f75179f4 | Workspace.Showcase 113 entries/26906 chars/00c26628 -> 113 entries/26906 chars/00c26628
+WARNING stale backup container(s) found and left alone - inspect and remove by hand: (the eight QCEXH dummies, listed by full name)
+backup name collision with existing container(s) for suffix QCEXH01, QCEXH02, QCEXH03, QCEXH04, QCEXH05, QCEXH06, QCEXH07, QCEXH08 - existing container left alone, another suffix chosen
+previous Dumbbells_v2 in place: true | previous Showcase_v2 in place: true
+```
+Harness checks:
+```
+PASS result line is SWAP FAILED / no free backup name after 8 attempts
+PASS collision line lists all eight forced suffixes
+PASS Equipment.Dumbbells_v2 is the same instance, same name, same descendants | 0_4970002|Dumbbells_v2|1914|17226
+PASS Workspace.Showcase_v2 is the same instance, same name, same descendants | 0_4971917|Showcase_v2|3854|34686
+PASS Dumbbells_v1 and Workspace.Showcase identical (instance + descendant ids)
+PASS Equipment children identical (names + ids): no temp or backup container left | 6 children
+PASS Workspace children identical (names + ids): no temp or backup container left | 11 children
+PASS descendant totals unchanged: ReplicatedStorage / Workspace / ServerStorage | 1971/4714/0 -> 1971/4714/0
+PASS all eight pre-existing collision objects untouched (parent, name, id, attribute, child)
+PASS harness dummies removed, no QCEXH name left
+PASS after cleanup Dumbbells_v2 / Showcase_v2 still the original instances
+OVERALL: PASS
+```
+(Child counts include the four dummies present on each side at that moment.)
+
+Limits: the old v2 containers were compared by instance identity, name, descendant ids and counts - not by a property-level snapshot (the builder leaves before the swap section, the only code that touches them). The collisions are forced by the hook. Cosmetic wording, not changed: on exhaustion the collision line still says "another suffix chosen". Run once.
+
+### 11.3 Unchanged in this pass
+Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not enforced. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio. Dumbbells V2 stays **PROTOTYPE**. No geometry, VFX or `HoldScale` change; `Dumbbells_v1` untouched; place not saved or published.
