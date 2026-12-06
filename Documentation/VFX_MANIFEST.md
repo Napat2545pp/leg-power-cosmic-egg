@@ -78,6 +78,8 @@ Video of reference effects (hatch, purchase, training) for feel; approval of the
 
 ## Added 2026-12-06 - Dumbbells V2 emitters (prototype)
 
+Note after D-022 (2026-12-06): the look of these effects on the ten tiers is part of the owner's approval (APPROVED - Visual Design). The Status column below describes how they are made (PROTOTYPE = engine textures, no uploaded texture) and is unchanged. Still not verified: frame rate (BUG-017) and readability on a phone. Egg and pet VFX: NOT STARTED.
+
 All use engine textures (`rbxasset://textures/particles/sparkles_main.dds`, `fire_main.dds`, `smoke_main.dds`); no uploaded texture. Two heads per dumbbell, so rates below are per head. Lights: PointLight, no shadows, one per head.
 Test (Studio playtest 2026-12-06): 16 emitters streamed in on the showcase, 16 enabled; no Output errors. Looked at in stills only - particle motion, density and readability on a phone are NOT verified.
 

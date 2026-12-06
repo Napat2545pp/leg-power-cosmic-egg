@@ -15,23 +15,23 @@ Instance path prefix: `ReplicatedStorage.Assets.Equipment.Dumbbells_v2.` — dis
 
 | # | Asset Name | Asset ID | Roblox Instance Path | Source | Quality Status | Animation | VFX | Known Issues | Test Result (Studio, 2026-12-06, first pass) |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Basic Iron | none | `…Dumbbells_v2.BasicIron` | builder, 52 parts | PROTOTYPE | display spin/float only | none (by design) | dark; faceted up close | Seen near + far; grip + welds OK |
-| 2 | Heavy Steel | none | `…HeavySteel` | builder, 60 parts | PROTOTYPE | display only | none (by design) | — | Seen near + far; grip + welds OK |
-| 3 | Power Core | none | `…PowerCore` | builder, 60 parts | PROTOTYPE | core pulse | sparks, light | — | Seen near + far; grip + welds OK |
-| 4 | Neon Energy | none | `…NeonEnergy` | builder, 96 parts | PROTOTYPE | chase pulse on rings | light | 68 pulsing parts — cost unmeasured | Pulse measured 0.28→0.41; grip + welds OK |
-| 5 | Crystal | none | `…Crystal` | builder, 86 parts | PROTOTYPE | heart pulse | sparkles, light | weakest silhouette (BUG-015) | Seen near + far; grip + welds OK |
-| 6 | Flame | none | `…Flame` | builder, 52 parts | PROTOTYPE | flame flicker | fire, embers, light | flames are stepped blocks | Seen near + far; grip + welds OK |
-| 7 | Frost | none | `…Frost` | builder, 106 parts | PROTOTYPE | gem pulse | snow, light | — | Seen near + far; grip + welds OK |
-| 8 | Toxic Core | none | `…ToxicCore` | builder, 62 parts | PROTOTYPE | liquid + pipe pulse | bubbles, light | inner head touches leg at scale 1.0 (BUG-016) | **Held by a character in Play** (scale 1.0), handle 0.15 stud from hand, no drift |
-| 9 | Galaxy | none | `…Galaxy` | builder, 86 parts | PROTOTYPE | spinning ring, 2 orbiting moons | star motes, light | ring is thin edge-on | Moon moved 0.704 stud / 0.4 s; grip + welds OK |
-| 10 | Divine | none | `…Divine` | builder, 146 parts | PROTOTYPE | spinning halos, orb pulse | aura, light | widest (5.8 studs); wings near torso when held | **Held in Play** (scale 0.8): halo spinning, orb pulsing, 0 parts drifted |
+| 1 | Basic Iron | none | `…Dumbbells_v2.BasicIron` | builder, 52 parts | APPROVED - Visual Design (D-022); Parts-built | display spin/float only | none (by design) | dark; faceted up close | Seen near + far; grip + welds OK |
+| 2 | Heavy Steel | none | `…HeavySteel` | builder, 60 parts | APPROVED - Visual Design (D-022); Parts-built | display only | none (by design) | — | Seen near + far; grip + welds OK |
+| 3 | Power Core | none | `…PowerCore` | builder, 60 parts | APPROVED - Visual Design (D-022); Parts-built | core pulse | sparks, light | — | Seen near + far; grip + welds OK |
+| 4 | Neon Energy | none | `…NeonEnergy` | builder, 96 parts | APPROVED - Visual Design (D-022); Parts-built | chase pulse on rings | light | 68 pulsing parts — cost unmeasured | Pulse measured 0.28→0.41; grip + welds OK |
+| 5 | Crystal | none | `…Crystal` | builder, 86 parts | APPROVED - Visual Design (D-022); Parts-built | heart pulse | sparkles, light | weakest silhouette at first pass (BUG-015, reworked, CLOSED) | Seen near + far; grip + welds OK |
+| 6 | Flame | none | `…Flame` | builder, 52 parts | APPROVED - Visual Design (D-022); Parts-built | flame flicker | fire, embers, light | flames are stepped blocks | Seen near + far; grip + welds OK |
+| 7 | Frost | none | `…Frost` | builder, 106 parts | APPROVED - Visual Design (D-022); Parts-built | gem pulse | snow, light | — | Seen near + far; grip + welds OK |
+| 8 | Toxic Core | none | `…ToxicCore` | builder, 62 parts | APPROVED - Visual Design (D-022); Parts-built | liquid + pipe pulse | bubbles, light | inner head touches leg at scale 1.0 (BUG-016) | **Held by a character in Play** (scale 1.0), handle 0.15 stud from hand, no drift |
+| 9 | Galaxy | none | `…Galaxy` | builder, 86 parts | APPROVED - Visual Design (D-022); Parts-built | spinning ring, 2 orbiting moons | star motes, light | ring is thin edge-on | Moon moved 0.704 stud / 0.4 s; grip + welds OK |
+| 10 | Divine | none | `…Divine` | builder, 146 parts | APPROVED - Visual Design (D-022); Parts-built | spinning halos, orb pulse | aura, light | widest (5.8 studs); wings near torso when held | **Held in Play** (scale 0.8): halo spinning, orb pulsing, 0 parts drifted |
 | — | Showcase v2 | none | `Workspace.Showcase_v2` | builder | PROTOTYPE | `LPDisplay` on 10 models | — | name-plate text renders late after a rebuild | 10/10 display models moving in Play |
 
-Applies to all ten: `Handle` PrimaryPart + `Grip` attachment present, 0 unwelded parts (checked by script in Play); no Output errors in two playtests (only the old BUG-004 warning). **Not tested:** performance (BUG-017), mobile, every tier individually in the hand (only tiers 8 and 10), any lift animation, UI-shop thumbnail rendering (ViewportFrame). **Not APPROVED** — owner review pending.
+Applies to all ten: `Handle` PrimaryPart + `Grip` attachment present, 0 unwelded parts (checked by script in Play); no Output errors in two playtests (only the old BUG-004 warning). **Not tested:** performance (BUG-017), mobile, every tier individually in the hand (only tiers 8 and 10), any lift animation, UI-shop thumbnail rendering (ViewportFrame). HISTORICAL (first pass): "Not APPROVED — owner review pending" when written. Since 2026-12-06: **APPROVED - Visual Design, all ten tiers** (D-022); the Quality column above was updated, the other columns are first-pass records.
 
 ### Review fix 2026-12-06 — current state of the ten (supersedes the Test Result column above where it differs)
 
-Rebuilt by the transactional builder; all ten **PASS** automated validation (output in `DUMBBELLS_V2.md` §8.2). Reworked: Neon Energy (now 148 parts), Crystal (124), Flame (84); the other seven unchanged. Every tier was held by an R15 rig in Play at its `HoldScale` / `HoldOffset` (1.0 / 0 for all, Galaxy 1.0 / 0.15): 0 body intersections on a blocky rig and on the owner's avatar; emitters, pulse and spin running while held. Quality Status of all ten stays **PROTOTYPE**. Bug status: `BUG_REPORT.md` BUG-015..024. Captures: `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_review_fix/` (4 PNG).
+Rebuilt by the transactional builder; all ten **PASS** automated validation (output in `DUMBBELLS_V2.md` §8.2). Reworked: Neon Energy (now 148 parts), Crystal (124), Flame (84); the other seven unchanged. Every tier was held by an R15 rig in Play at its `HoldScale` / `HoldOffset` (1.0 / 0 for all, Galaxy 1.0 / 0.15): 0 body intersections on a blocky rig and on the owner's avatar; emitters, pulse and spin running while held. HISTORICAL (second pass): Quality Status of all ten stayed PROTOTYPE at that time. Bug status: `BUG_REPORT.md` BUG-015..024. Captures: `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_review_fix/` (4 PNG).
 Still NOT TESTED (as of the review fix; see the QC gate below for what changed): frame rate, mobile, lift animation, shop thumbnail, accessories and other body types, stream-out/in cycle.
 
 ### Final QC gate 2026-12-06 (third pass) - current state
@@ -82,6 +82,8 @@ Dumbbell names in the brief are Basic Iron, Heavy Steel, Power Core, Neon Energy
 | Hub: plaza, wall, lamps, title arch, boards, portal bases, greenery | `Workspace.World.MainSpawn` | 558 | first pass | Flat, old title text, display-only leaderboard |
 | Dumbbell showcase | `Workspace.Showcase` | 112 | first pass | Models small, labels overlap |
 | Lighting set | `Lighting` | 6 | first pass | — |
+| World 1 GREENLAND structure (2026-12-06) | `Workspace.World.Greenland` | 1256 (1007 parts) | **PROTOTYPE** (Milestone A) | Builder `tools/builders/build_world1_greenland.luau`; BUG-033; interactables visual only; captures in `REFERENCE_SCREENSHOTS/world1_greenland/2026-12-06_milestone_a/` |
+| Old hub (archived 2026-12-06) | `ServerStorage.Archive_OldHub` | moved from `Workspace.World.MainSpawn` | first pass | Kept as backup; 27 old trees remain in `Workspace.World.MainSpawn.Trees` |
 
 ## UI assets
 

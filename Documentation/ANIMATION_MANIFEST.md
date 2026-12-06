@@ -1,7 +1,7 @@
 # ANIMATION MANIFEST
 
 Itemised list of every animation the game needs. Principles and feel: `ANIMATION_DIRECTION.md`.
-**No animation asset exists yet.** The only motion that exists is the procedural display prototype AN-D01..AN-D03 at the end of this file (PROTOTYPE). Every other row is NOT STARTED. Older rows use the earlier status values: none · spike · made · tested.
+**No animation asset exists yet.** The only motion that exists is the procedural display prototype AN-D01..AN-D03 at the end of this file (PROTOTYPE). Every other row is NOT STARTED. Note after D-022 (2026-12-06): the owner approved the visual design of the ten Dumbbells V2 tiers as seen with this display motion running; AN-D01..AN-D03 remain PROTOTYPE (code-driven, not animation assets). No lift animation exists - D-018 (lift pose) is OPEN. Egg and pet animations: NOT STARTED. Older rows use the earlier status values: none · spike · made · tested.
 
 ## Reference evidence
 The only character animation evidence is two stills of an overhead barbell hold (`REFERENCE_STUDY/Gameplay/gameplay_02…`, `gameplay_03…`). Walking, running, carrying, interacting, NPC and pet motion in the reference are **not verifiable** from stills. All timings below are our own design.

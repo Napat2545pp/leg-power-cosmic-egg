@@ -1,6 +1,6 @@
 # DUMBBELLS V2 — build plan and record
 
-Created 2026-12-06. **Read order:** §12 (owner look, capture set, frame-rate probes) → §11 (current status + backup-name exhaustion test) → §10 (QC hardening, fourth pass) → §9 (final QC gate) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **APPROVED by the owner on 2026-12-06 for visual design, all ten tiers** (§12.5, D-022); technical QC items remain open. Older sections say PROTOTYPE / not approved: true when written, HISTORICAL now.
+Created 2026-12-06. **Read order:** §11.1 (current status, canonical list) and §13 (next phase) → §12 (owner look, capture set, approval) → §11 (current status + backup-name exhaustion test) → §10 (QC hardening, fourth pass) → §9 (final QC gate) → §8 (review fix) → §1–7 (first pass, **historical**: numbers and test statements there are superseded where §8 or §9 differ). Status of the set: **APPROVED by the owner on 2026-12-06 for visual design, all ten tiers** (§12.5, D-022); technical QC items remain open. Older sections say PROTOTYPE / not approved: true when written, HISTORICAL now.
 
 ## 1. Why v2
 v1 (`ReplicatedStorage.Assets.Equipment.Dumbbells_v1`) is ten generated meshes with inconsistent size and orientation, four failing textures (BUG-005), two off-concept tiers, no grip point, no VFX. v1 is **kept untouched as backup**.
@@ -72,7 +72,7 @@ Not tested / known gaps: performance (BUG-017), phone, tiers 1–7 and 9 in the 
 3. In Studio (Edit mode, HTTP requests allowed) run: `loadstring(game:GetService("HttpService"):GetAsync("http://127.0.0.1:8123/build_dumbbells_v2.luau", true))()`
 The script replaces only `Dumbbells_v2` and `Showcase_v2` and stops if `Dumbbells_v1` is missing.
 
-## 8. Review fix, second pass (2026-12-06) - supersedes the numbers in section 6 where they differ
+## 8. HISTORICAL status wording, test results stand - Review fix, second pass (2026-12-06) - supersedes the numbers in section 6 where they differ
 
 Status after this pass: still **PROTOTYPE**. Not APPROVED.
 
@@ -139,7 +139,7 @@ All emitters enabled on every held tier; spin and pulse running (numbers in `ANI
 - Frame rate: NOT MEASURED (Studio throttled to exactly 300 ms per frame under MCP control, as before).
 - Phone: NOT TESTED.
 
-## 9. Final QC gate before Eggs (2026-12-06, third pass) - supersedes 8.1, 8.2 and 8.6 where they differ
+## 9. HISTORICAL status wording, test results stand - Final QC gate before Eggs (2026-12-06, third pass) - supersedes 8.1, 8.2 and 8.6 where they differ
 
 Previous reviewed state: commit `a3e2e8c`. Status after this pass: still **PROTOTYPE**; only the owner can set APPROVED. No model geometry changed in this pass (part counts identical to section 8). No egg, pet, gameplay system, remote, data field or UI was created or changed.
 
@@ -295,7 +295,7 @@ No silhouette or part was changed in this pass (no defect was found that justifi
 3. Studio, Edit mode: run `studio_sync.luau` first (it installs `AssetValidationConfig`), then `loadstring(game:GetService("HttpService"):GetAsync("http://127.0.0.1:8123/build_dumbbells_v2.luau", true))()`.
 4. Read the first line of the result (9.1).
 
-## 10. QC hardening, fourth pass (2026-12-06) - answers the review of `f84bf73`
+## 10. HISTORICAL status wording, test results stand - QC hardening, fourth pass (2026-12-06) - answers the review of `f84bf73`
 
 Reviewed state: commit `f84bf73`. This pass itself is commit `e43c32c`, pushed to `origin/feature/reference-study` (current git status: §11.1). Status after this pass: still **PROTOTYPE**, not approved. No model geometry changed. No egg, pet, gameplay system, remote, data field or UI was created or changed. Everything marked TESTED below was executed in Studio in this pass.
 
@@ -400,22 +400,39 @@ Revised to the reviewer's starting targets. Status stays `PROPOSAL`; no egg or p
 Kept apart from the per-asset limits, in `ActiveBudgets` (also `PROPOSAL`): per-player active pets 8 (3 following + 5 farm display); per-server active pets 40; per-client animated models target 25 / max 50; total VFX per player 104 particles per second (one held item 40 + 8 pets x 8) and 4 lights, per server 520 and 20. The VFX totals are arithmetic from the per-asset maxima, not measurements.
 
 ### 10.6 Still open after this pass
-Frame rate **NOT MEASURED** (BUG-017) and the new capture set **NOT DONE** (BUG-028): the Studio window was minimised for the whole pass. Mobile, layered clothing and catalogue accessories **NOT TESTED**. Owner approval: none - status **PROTOTYPE**.
+Frame rate **NOT MEASURED** (BUG-017) and the new capture set **NOT DONE** (BUG-028): the Studio window was minimised for the whole pass. Mobile, layered clothing and catalogue accessories **NOT TESTED**. Owner approval: none - status PROTOTYPE (HISTORICAL, fourth pass; approved later, D-022).
 
 ## 11. Status sync and backup-name exhaustion test, fifth pass (2026-12-06) - answers the review of `e43c32c`; committed as `38e798f`, pushed
 
-### 11.1 Current status (corrected in pass 6, documentation only)
+### 11.1 Current status (kept current; last corrected in the post-D-022 documentation cleanup)
 | Item | Current value (verified 2026-12-06 with `git status`, `git rev-parse`, `git ls-remote origin`) |
 |---|---|
 | Current branch | `feature/reference-study` |
-| Current remote commit | `38e798f80eb683cce8d1e5282ad274ebd7d29345` (short `38e798f`) - fifth pass: status sync + BUG-031 exhaustion test |
-| Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `38e798f`) |
-| Parent commit | `e43c32cd39844b2397c32d2737a52692c56c048e` (short `e43c32c`) - fourth pass: QC hardening |
+| Current remote commit | `4d3ae7f617e162dab0240be1d726bd8c8430d0e2` (short `4d3ae7f`) - owner approval record (D-022) + QC capture set |
+| Push status | **PUSHED** to `origin/feature/reference-study` (local HEAD and `git ls-remote` checked separately; both `4d3ae7f`) |
+| Parent commit | `5e390c6fba70aaa1b7593871148c335fa0ec8df5` (short `5e390c6`) - pass 6: documentation status sync |
 | Merge status | **NOT MERGED** into `main` or `develop` (both at `fcb5f4e90868c8031e063194f04cdaabde036999`) |
-| Dumbbells V2 | **APPROVED** by the owner on 2026-12-06 - visual design, all ten tiers (D-022). Technical QC still open: BUG-017, BUG-028 (partly), mobile, layered clothing / accessories, D-018 |
+| Dumbbells V2 | **APPROVED - Visual Design, all ten tiers** (owner, 2026-12-06, D-022). This does NOT mean technical QC is complete - see the canonical status list |
 | Eggs / Pets | **NOT STARTED** |
 
-Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test). This table was corrected in pass 6 (documentation only, written after `38e798f`). A commit cannot name its own hash, so if `git log` shows a commit after `38e798f`, it contains only that documentation correction; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
+Recent history of this branch: `f84bf73` third pass (final QC gate) → `e43c32c` fourth pass (QC hardening) → `38e798f` fifth pass (status sync + BUG-031 exhaustion test) → `5e390c6` pass 6 (documentation status sync) → `4d3ae7f` owner approval record (D-022) + QC capture set. This table was last corrected in the post-D-022 documentation cleanup, written after `4d3ae7f`. A commit cannot name its own hash, so if `git log` shows a commit after `4d3ae7f`, it contains only that cleanup; compare with `git ls-remote origin` to see whether it is pushed. Nothing is committed or pushed without the owner's approval.
+
+**Canonical status after D-022 (use these words everywhere; anything older that differs is HISTORICAL):**
+
+| Item | Status |
+|---|---|
+| Dumbbells V2 | **APPROVED - Visual Design, all ten tiers.** Owner, verbatim: "APPROVED ทั้ง 10". Build method is still Parts (D-016); the approval is of the look, not a statement that technical QC is complete |
+| BUG-015 | **CLOSED** - owner approved all ten tiers |
+| BUG-016 | Idle carry at `HoldScale` 1.0 **accepted**. This is Claude Code's interpretation of the owner's approval (the owner saw tier 1 held), not a separate explicit owner decision |
+| BUG-017 | **OPEN** - frame rate NOT MEASURED |
+| BUG-028 | **PARTLY DONE** - 16 captures exist; neutral lighting, a front/side pair per tier, HUD-free frames and lift poses are outstanding |
+| Mobile | **NOT TESTED** |
+| Layered clothing / accessories | **NOT TESTED** |
+| D-018 | **OPEN** - lift pose decision |
+| D-021 | **OPEN PROPOSAL** - pet performance budget not yet approved or implemented |
+| D-015 | **OPEN** - Studio-to-Git workflow |
+| Eggs / Pets | **NOT STARTED** |
+
 
 ### 11.2 BUG-031 "no free backup name after 8 attempts" - TESTED (Studio, Edit mode)
 Feasibility: the branch runs before any rename, inside a build that only creates temporary containers, so it can be reached safely if all eight candidates collide. Random suffixes cannot be made to collide, so one hook line was added inside the existing loop; the collision check, the 8-attempt limit and the exit path are the normal code:
@@ -453,9 +470,9 @@ OVERALL: PASS
 Limits: the old v2 containers were compared by instance identity, name, descendant ids and counts - not by a property-level snapshot (the builder leaves before the swap section, the only code that touches them). The collisions are forced by the hook. Cosmetic wording, not changed: on exhaustion the collision line still says "another suffix chosen". Run once.
 
 ### 11.3 Unchanged in this pass
-Outstanding, unchanged: BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not implemented or enforced; BUG-015 / BUG-016 owner review / decision pending; D-015 (Studio-to-Git workflow) **OPEN**. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio. Dumbbells V2 stays **PROTOTYPE**. No geometry, VFX or `HoldScale` change; `Dumbbells_v1` untouched; place not saved or published.
+HISTORICAL - outstanding as of the fifth pass (before D-022; superseded by the canonical status list): BUG-017 frame rate **NOT MEASURED**; BUG-028 capture set **NOT DONE**; mobile **NOT TESTED**; layered clothing / accessories **NOT TESTED**; D-018 **OPEN** (owner approval); D-021 **OPEN PROPOSAL**, not implemented or enforced; BUG-015 / BUG-016 owner review / decision pending; D-015 (Studio-to-Git workflow) **OPEN**. All Studio tests in this repository were run by Claude Code; the reviewer (ChatGPT) has not run Studio. Dumbbells V2 stayed PROTOTYPE in that pass (HISTORICAL). No geometry, VFX or `HoldScale` change; `Dumbbells_v1` untouched; place not saved or published.
 
-## 12. Owner look, capture set and frame-rate probes (2026-12-06, after `5e390c6`)
+## 12. Owner look, capture set, frame-rate probes and approval (2026-12-06; committed as `4d3ae7f`, pushed)
 No code, builder, stored model, `HoldScale` or `HoldOffset` change. Everything here happened inside one Play session started by the owner; the temporary held copy and the watcher disappear when Play stops. Place not saved or published.
 
 ### 12.1 Owner visual review
@@ -472,3 +489,17 @@ Server-side, Play only: clone of the stored model, `ScaleTo(HoldScale)`, `PivotT
 
 ### 12.5 Owner approval - APPROVED, all ten tiers (2026-12-06)
 Owner, verbatim: "APPROVED ทั้ง 10". What the approval covers: the look of the ten tiers as built - silhouette, materials, effects, identity - which the owner saw in `Workspace.Showcase_v2` in Play, plus tier 1 held on the owner's avatar at `HoldScale` 1.0 (tier 10 was put in the hand afterwards for captures). What it does not close: frame rate NOT MEASURED (BUG-017); capture set PARTLY DONE (BUG-028); mobile NOT TESTED; layered clothing / accessories NOT TESTED; lift-pose family D-018 OPEN (no training animation exists and none was shown); D-021 OPEN PROPOSAL; D-015 OPEN. Approval does not start Eggs / Pets: they are still NOT STARTED and wait for the owner's instruction. The showcase title in Studio still reads "PROTOTYPE" because it is written by the builder, which was not changed. Recorded as D-022. No model, `HoldScale` or `HoldOffset` value changed with the approval.
+
+## 13. After D-022: next phase (documented only, not started)
+Canonical status: §11.1. The watcher described in §12.3 ended with that Play session without a result; BUG-017 stays OPEN.
+
+**Recommended work order for the next phase (recommendation of the reviewer and Claude Code; documented only, NOT started, and it starts only on the owner's instruction):**
+1. Eggs asset design and Egg builder.
+2. Egg asset validation and Studio QC.
+3. Egg opening animation and hatch presentation.
+4. D-021 decision (pet performance budget) before any Pet Runtime is implemented.
+5. Pet models and Pet Runtime.
+6. Pet follow animation and performance budget.
+7. Integration and gameplay testing.
+
+The remaining Dumbbells technical QC (BUG-017, BUG-028, mobile, layered clothing / accessories, D-018) can continue alongside Egg asset development. It is **not** treated as completed.

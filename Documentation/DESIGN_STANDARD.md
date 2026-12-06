@@ -14,7 +14,7 @@ Where the reference study had no evidence (motion, NPCs, map overview, mobile la
 | TESTED | exercised in Studio and the actual result is recorded next to the claim |
 | APPROVED | accepted by the owner |
 
-Four different things are kept apart in every record: **Code reviewed** (read, not run), **TESTED** (ran in Studio, output recorded), **NOT TESTED / NOT MEASURED** (with the reason), **APPROVED** (owner only). TESTED is never written without a recorded result. APPROVED is only ever set by the owner. The older words (grey-box, first pass, tested/untested/planned) remain in historical entries.
+Four different things are kept apart in every record: **Code reviewed** (read, not run), **TESTED** (ran in Studio, output recorded), **NOT TESTED / NOT MEASURED** (with the reason), **APPROVED** (owner only). TESTED is never written without a recorded result. APPROVED is only ever set by the owner and carries its scope: "APPROVED - Visual Design" means the owner accepted the look; it does not mean the technical QC of that asset is complete, and it does not change how the asset is built (a Parts-built asset stays Parts-built). First use: Dumbbells V2, all ten tiers, 2026-12-06 (D-022). The older words (grey-box, first pass, tested/untested/planned) remain in historical entries.
 
 ## 2. Rules that apply to everything
 
