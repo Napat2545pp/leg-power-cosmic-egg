@@ -1,6 +1,7 @@
 --!nonstrict
 -- Dumbbells V2 builder (PROTOTYPE route: Roblox Parts, see DECISIONS.md D-016).
--- Run in Studio Edit mode. Creates / replaces ONLY:
+-- Run in Studio Edit mode. Transactional: builds off-tree, validates all ten, swaps only if every check passes.
+-- Creates / replaces ONLY:
 --   ReplicatedStorage.Assets.Equipment.Dumbbells_v2
 --   Workspace.Showcase_v2
 -- It never touches Dumbbells_v1 or Workspace.Showcase.
@@ -80,9 +81,11 @@ end
 
 -- hexagonal prism along local X; d = distance across flats
 local function hex(name, cf, len, d, color, mat, props)
+	local made = {}
 	for k = 0, 2 do
-		P(name, "Block", V3(len + k * 0.004, d, d / math.sqrt(3)), cf * Angles(k * pi / 3, 0, 0), color, mat, props)
+		made[k + 1] = P(name, "Block", V3(len + k * 0.004, d, d / math.sqrt(3)), cf * Angles(k * pi / 3, 0, 0), color, mat, props)
 	end
+	return made
 end
 
 -- stepped, twisted spike growing along local +Y of cf from cf's origin
@@ -246,7 +249,7 @@ end
 
 ---------------------------------------------------------------- tier 4
 local function NeonEnergy()
-	local mag, cyan, dark = rgb(255, 60, 200), rgb(60, 235, 255), rgb(26, 24, 40)
+	local mag, cyan, dark, steel = rgb(255, 60, 200), rgb(60, 235, 255), rgb(26, 24, 40), rgb(82, 84, 112)
 	handle({ bar = dark, grip = rgb(14, 14, 22), collar = cyan, collarMat = M.Neon })
 	for _, s in { 1, -1 } do -- energy tubes: glass sleeve with neon filament outside the grip
 		cyl("TubeGlass", 0.3, 0.44, CFrame.new(s * 0.88, 0, 0), rgb(200, 240, 255), M.Glass, { Transparency = 0.55 })
@@ -254,48 +257,72 @@ local function NeonEnergy()
 		tag(f, "LPPulse", { Amp = 0.5, Speed = 6, Phase = s })
 	end
 	eachHead(function(b)
-		cyl("Hub", 0.7, 0.34, b, dark, M.Metal)
-		for _, x in { -0.22, 0.22 } do
-			ring("RingOuter", b * CFrame.new(x, 0, 0), 0.76, 12, 0.16, 0.14, mag, M.Neon, nil, function(p, i)
-				tag(p, "LPPulse", { Amp = 0.65, Speed = 5, Phase = -i * 2 * pi / 12 })
+		-- layered hub: three diameters so the head has visible depth
+		cyl("Hub", 0.74, 0.3, b, dark, M.Metal)
+		cyl("HubDisc", 0.1, 0.62, b * CFrame.new(-0.3, 0, 0), steel, M.Metal)
+		cyl("HubDisc", 0.1, 0.5, b * CFrame.new(0.3, 0, 0), steel, M.Metal)
+		for _, x in { -0.24, 0.24 } do
+			-- dark hexagonal carrier behind each neon ring: structure stays readable when the neon is dim
+			ring("Carrier", b * CFrame.new(x, 0, 0), 0.64, 6, 0.2, 0.08, steel, M.Metal)
+			-- running light: one bright lobe travels round the ring, opposite phase on the two rings
+			ring("RingOuter", b * CFrame.new(x, 0, 0), 0.78, 12, 0.13, 0.13, mag, M.Neon, nil, function(p, i)
+				tag(p, "LPPulse", { Amp = 0.6, Speed = 5, Phase = -i * 2 * pi / 12 + (x > 0 and pi or 0), Sharp = 4, Invert = true })
 			end)
 		end
-		ring("RingInner", b, 0.48, 10, 0.12, 0.1, cyan, M.Neon, nil, function(p, i)
-			tag(p, "LPPulse", { Amp = 0.65, Speed = 5, Phase = i * 2 * pi / 10 })
+		ring("RingInner", b, 0.46, 8, 0.1, 0.09, cyan, M.Neon, nil, function(p, i)
+			tag(p, "LPPulse", { Amp = 0.6, Speed = 7, Phase = i * 2 * pi / 8, Sharp = 3, Invert = true })
 		end)
-		P("Spoke", "Block", V3(0.08, 1.0, 0.08), b, dark, M.Metal)
-		P("Spoke", "Block", V3(0.08, 1.0, 0.08), b * Angles(pi / 2, 0, 0), dark, M.Metal)
-		for k = 0, 3 do
-			cyl("Link", 0.6, 0.1, b * Angles(pi / 4 + k * pi / 2, 0, 0) * CFrame.new(0, 0.76, 0), dark, M.Metal)
+		ring("RingFront", b * CFrame.new(0.42, 0, 0), 0.26, 6, 0.08, 0.07, cyan, M.Neon)
+		for k = 0, 5 do -- spokes alternate between the two ring planes
+			local x = (k % 2 == 0) and -0.24 or 0.24
+			P("Spoke", "Block", V3(0.07, 0.5, 0.07), b * Angles(k * pi / 3, 0, 0) * CFrame.new(x, 0.4, 0), dark, M.Metal)
+		end
+		for k = 0, 3 do -- cross links with a node on the outer face
+			local c = b * Angles(pi / 4 + k * pi / 2, 0, 0) * CFrame.new(0, 0.78, 0)
+			cyl("Link", 0.62, 0.09, c, dark, M.Metal)
+			ball("Node", 0.2, c * CFrame.new(0.31, 0, 0), steel, M.Metal)
 		end
 		cyl("Emitter", 0.28, 0.16, b * CFrame.new(0.48, 0, 0), cyan, M.Neon)
 		cyl("EmitterGlass", 0.3, 0.3, b * CFrame.new(0.48, 0, 0), rgb(200, 240, 255), M.Glass, { Transparency = 0.6 })
-		local hub = current:FindFirstChild("Hub")
-		light(P("LightAnchor", "Block", V3(0.1, 0.1, 0.1), b, dark, M.Metal, { Transparency = 1 }), mag, 10, 1.4, 0.5)
+		light(P("LightAnchor", "Block", V3(0.1, 0.1, 0.1), b, dark, M.Metal, { Transparency = 1 }), mag, 8, 1.0)
 	end)
 end
 
 ---------------------------------------------------------------- tier 5
+-- one quartz point: hexagonal body with a stepped hexagonal tip, growing along local +X of cf
+local function quartz(name, cf, len, d, colors, props, caps)
+	local body = len * 0.58
+	hex(name, cf * CFrame.new(body / 2, 0, 0), body, d, colors[1], M.Glass, props)
+	local capLen = (len - body) / caps
+	for i = 1, caps do
+		hex(name, cf * CFrame.new(body + (i - 0.5) * capLen, 0, 0), capLen, d * (1 - i / (caps + 0.6)), colors[math.min(i + 1, #colors)], M.Glass, props)
+	end
+end
+
 local function Crystal()
-	local c1, c2, tip, silver = rgb(140, 225, 255), rgb(200, 170, 255), rgb(240, 250, 255), rgb(200, 206, 220)
-	local glass = { Transparency = 0.22, Reflectance = 0.18 }
+	local c1, c2, tip, silver = rgb(150, 228, 255), rgb(205, 180, 255), rgb(245, 252, 255), rgb(200, 206, 220)
 	handle({ bar = silver, grip = rgb(230, 232, 245), gripMat = M.SmoothPlastic, collar = c2, collarMat = M.Glass, collarProps = { Transparency = 0.2 } })
 	eachHead(function(b)
-		local heart = ball("Heart", 0.74, b, rgb(235, 215, 255), M.Neon)
-		tag(heart, "LPPulse", { Amp = 0.35, Speed = 2.5, Phase = 0 })
-		hex("Seat", b * CFrame.new(-0.34, 0, 0), 0.2, 0.86, silver, M.Metal)
-		spike("ShardMain", dirCF(b * CFrame.new(-0.2, 0, 0), 0, 0), 1.2, 0.74, { c1, c1, c2, tip }, M.Glass, glass)
-		for i = 0, 5 do
-			local even = i % 2 == 0
-			spike("Shard", dirCF(b, even and 52 or 82, i * 60), even and 1.08 or 0.86, even and 0.46 or 0.38,
-				even and { c2, c2, c1, tip } or { c1, c1, c2, tip }, M.Glass, glass)
+		-- rock matrix the crystals grow out of
+		hex("Matrix", b * CFrame.new(-0.36, 0, 0), 0.24, 1.2, rgb(150, 156, 184), M.Slate)
+		hex("MatrixRim", b * CFrame.new(-0.22, 0, 0), 0.1, 1.0, silver, M.Metal)
+		-- layer 1: glowing core rod, visible through the main crystal
+		local coreParts = hex("Core", b * CFrame.new(0.3, 0, 0), 1.1, 0.42, rgb(255, 225, 255), M.Neon)
+		for _, p in coreParts do tag(p, "LPPulse", { Amp = 0.3, Speed = 2.5, Phase = 0 }) end
+		-- layer 2: the main point, translucent
+		quartz("Main", b * CFrame.new(-0.28, 0, 0), 1.5, 1.0, { c1, c1, c2, tip }, { Transparency = 0.32, Reflectance = 0.1 }, 3)
+		-- glowing growth band where the main point leaves the matrix: the core shows even when the glass reads dark
+		local band = hex("CoreBand", b * CFrame.new(-0.12, 0, 0), 0.07, 1.04, rgb(255, 225, 255), M.Neon)
+		for _, p in band do tag(p, "LPPulse", { Amp = 0.3, Speed = 2.5, Phase = 0 }) end
+		-- layer 3: satellite points, uneven on purpose so it reads as a grown cluster, not a spiked ball
+		local sats = { { 20, 48, 1.0, 0.56 }, { 140, 58, 0.86, 0.5 }, { 255, 44, 1.08, 0.52 }, { 80, 72, 0.66, 0.42 } }
+		for i, s in sats do
+			local cf = b * CFrame.new(-0.22, 0, 0) * Angles(rad(s[1]), 0, 0) * Angles(0, 0, rad(s[2])) * CFrame.new(0.12, 0, 0)
+			quartz("Satellite", cf, s[3], s[4], i % 2 == 0 and { c1, c2, tip } or { c2, c1, tip }, { Transparency = 0.12, Reflectance = 0.1 }, 2)
 		end
-		for i = 0, 2 do
-			spike("ShardBack", dirCF(b, 122, 30 + i * 120), 0.56, 0.3, { c1, c2, tip }, M.Glass, glass, 3)
-		end
-		light(heart, rgb(210, 190, 255), 8, 1.2)
-		emit(heart, "Sparkles", {
-			Texture = TEX.spark, Rate = 6, Lifetime = NumberRange.new(0.6, 1.1), Speed = NumberRange.new(0.3, 1),
+		light(coreParts[1], rgb(210, 190, 255), 8, 1.2)
+		emit(coreParts[1], "Sparkles", {
+			Texture = TEX.spark, Rate = 6, Lifetime = NumberRange.new(0.6, 1.1), Speed = NumberRange.new(0.4, 1.2),
 			SpreadAngle = Vector2.new(180, 180), Size = NS(0, 0, 0.3, 0.32, 1, 0), Color = ColorSequence.new(rgb(225, 240, 255)),
 			LightEmission = 1, Transparency = NS(0, 0, 1, 1), RotSpeed = NumberRange.new(-90, 90),
 		})
@@ -303,15 +330,29 @@ local function Crystal()
 end
 
 ---------------------------------------------------------------- tier 6
+-- one flame tongue: overlapping spheres that shrink and curl, with a hot inner core
+local function tongue(cf, h, w, lean, seed)
+	local outer = { rgb(255, 96, 18), rgb(255, 128, 24), rgb(255, 165, 36), rgb(255, 205, 70), rgb(255, 236, 140) }
+	local n = 5
+	for i = 0, n - 1 do
+		local t = i / (n - 1)
+		local at = cf * CFrame.new(lean * math.sin(t * pi * 0.9), h * t ^ 0.9, 0)
+		local p = ball("Flame", w * (1 - 0.8 * t), at, outer[i + 1], M.Neon, { Transparency = 0.3, CastShadow = false })
+		tag(p, "LPPulse", { Amp = 0.3, Speed = 9, Phase = seed + i * 1.3 })
+		if i < 3 then
+			ball("FlameCore", w * (1 - 0.8 * t) * 0.55, at * CFrame.new(0, 0.04, 0), rgb(255, 246, 190), M.Neon, { CastShadow = false })
+		end
+	end
+end
+
 local function Flame()
 	local rock, magma = rgb(46, 38, 38), rgb(255, 110, 25)
-	local fl = { rgb(255, 105, 20), rgb(255, 150, 30), rgb(255, 200, 60), rgb(255, 240, 150) }
 	handle({ bar = rgb(40, 34, 34), barMat = M.Basalt, grip = rgb(20, 18, 18), collar = rgb(92, 44, 28) })
 	for _, s in { 1, -1 } do
 		local g = cyl("Ember", 0.05, 0.4, CFrame.new(s * 0.8, 0, 0), magma, M.Neon)
 		tag(g, "LPPulse", { Amp = 0.5, Speed = 7, Phase = s })
 	end
-	eachHead(function(b)
+	eachHead(function(b, s)
 		local core = ball("Magma", 1.1, b, magma, M.Neon)
 		tag(core, "LPPulse", { Amp = 0.18, Speed = 6, Phase = 0 })
 		for _, d in { { 35, 0 }, { 35, 120 }, { 35, 240 }, { 90, 60 }, { 90, 180 }, { 90, 300 }, { 145, 0 }, { 145, 120 }, { 145, 240 }, { 90, 0 }, { 90, 240 } } do
@@ -320,26 +361,19 @@ local function Flame()
 				P("Shell", "Block", V3(0.5, 0.14, 0.5), c * CFrame.new(0, 0.54, 0) * Angles(0, rad(d[2] * 0.7), 0), rock, M.Basalt)
 			end
 		end
-		spike("FlameMain", b * CFrame.new(0, 0.3, 0), 1.05, 0.52, fl, M.Neon)
-		spike("FlameSide", b * CFrame.new(0.22, 0.28, 0) * Angles(0, 0, rad(-28)), 0.72, 0.34, fl, M.Neon)
-		spike("FlameSide", b * CFrame.new(-0.2, 0.28, 0.1) * Angles(rad(25), 0, rad(22)), 0.6, 0.3, fl, M.Neon)
-		spike("FlameSide", b * CFrame.new(0, 0.28, -0.22) * Angles(rad(-30), 0, 0), 0.55, 0.28, fl, M.Neon)
-		for _, p in current:GetChildren() do
-			if p.Name == "FlameMain" or p.Name == "FlameSide" then
-				if not CollectionService:HasTag(p, "LPPulse") then
-					tag(p, "LPPulse", { Amp = 0.3, Speed = 9, Phase = p.Position.Y * 5 + p.Position.X })
-				end
-			end
-		end
+		tongue(b * CFrame.new(0, 0.38, 0), 1.2, 0.72, 0.24, s)
+		tongue(b * CFrame.new(0.28, 0.32, 0) * Angles(0, 0, rad(-32)), 0.72, 0.44, -0.14, s + 2)
+		tongue(b * CFrame.new(-0.26, 0.32, 0.12) * Angles(rad(20), 0, rad(28)), 0.64, 0.4, 0.14, s + 4)
+		tongue(b * CFrame.new(0, 0.3, -0.26) * Angles(rad(-32), 0, 0), 0.5, 0.32, 0.1, s + 6)
 		light(core, rgb(255, 140, 50), 11, 1.8, 0.7)
 		emit(core, "Fire", {
-			Texture = TEX.fire, Rate = 12, Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(1.5, 2.6),
-			EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(18, 18), Size = NS(0, 0.75, 0.5, 0.5, 1, 0),
-			Color = ColorSequence.new(rgb(255, 190, 70), rgb(255, 70, 20)), LightEmission = 0.9, Transparency = NS(0, 0.3, 1, 1),
-			Rotation = NumberRange.new(0, 360), Acceleration = V3(0, 2, 0),
+			Texture = TEX.fire, Rate = 14, Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(1.6, 2.8),
+			EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(16, 16), Size = NS(0, 0.8, 0.5, 0.5, 1, 0),
+			Color = ColorSequence.new(rgb(255, 190, 70), rgb(255, 70, 20)), LightEmission = 0.9, Transparency = NS(0, 0.35, 1, 1),
+			Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40), Acceleration = V3(0, 2.2, 0),
 		})
 		emit(core, "Embers", {
-			Texture = TEX.spark, Rate = 4, Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(2, 3.5),
+			Texture = TEX.spark, Rate = 5, Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(2, 3.5),
 			EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(40, 40), Size = NS(0, 0.14, 1, 0),
 			Color = ColorSequence.new(rgb(255, 200, 90)), LightEmission = 1, Transparency = NS(0, 0, 1, 1), Acceleration = V3(0, 3, 0),
 		})
@@ -501,148 +535,270 @@ local function Divine()
 	end)
 end
 
----------------------------------------------------------------- run
+---------------------------------------------------------------- tiers and hold settings
+-- hold = { scale, outward offset (studs, along the hand's local +X) } measured in the hold test
+-- (Documentation/DUMBBELLS_V2.md section 8). These are attributes for a future equip system; nothing reads them yet.
 local TIERS = {
-	{ "BasicIron", "Basic Iron", BasicIron, rgb(150, 152, 160) },
-	{ "HeavySteel", "Heavy Steel", HeavySteel, rgb(150, 170, 200) },
-	{ "PowerCore", "Power Core", PowerCore, rgb(255, 198, 40) },
-	{ "NeonEnergy", "Neon Energy", NeonEnergy, rgb(255, 60, 200) },
-	{ "Crystal", "Crystal", Crystal, rgb(170, 200, 255) },
-	{ "Flame", "Flame", Flame, rgb(255, 110, 25) },
-	{ "Frost", "Frost", Frost, rgb(170, 222, 255) },
-	{ "ToxicCore", "Toxic Core", ToxicCore, rgb(140, 255, 60) },
-	{ "Galaxy", "Galaxy", Galaxy, rgb(170, 130, 255) },
-	{ "Divine", "Divine", Divine, rgb(255, 205, 80) },
+	{ "BasicIron", "Basic Iron", BasicIron, rgb(150, 152, 160), hold = { 1.0, 0 } },
+	{ "HeavySteel", "Heavy Steel", HeavySteel, rgb(150, 170, 200), hold = { 1.0, 0 } },
+	{ "PowerCore", "Power Core", PowerCore, rgb(255, 198, 40), hold = { 1.0, 0 } },
+	{ "NeonEnergy", "Neon Energy", NeonEnergy, rgb(255, 60, 200), hold = { 1.0, 0 } },
+	{ "Crystal", "Crystal", Crystal, rgb(170, 200, 255), hold = { 1.0, 0 } },
+	{ "Flame", "Flame", Flame, rgb(255, 110, 25), hold = { 1.0, 0 } },
+	{ "Frost", "Frost", Frost, rgb(170, 222, 255), hold = { 1.0, 0 } },
+	{ "ToxicCore", "Toxic Core", ToxicCore, rgb(140, 255, 60), hold = { 1.0, 0 } },
+	{ "Galaxy", "Galaxy", Galaxy, rgb(170, 130, 255), hold = { 1.0, 0.15 } },
+	{ "Divine", "Divine", Divine, rgb(255, 205, 80), hold = { 1.0, 0 } },
 }
 
-local equipment = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Equipment")
-assert(equipment:FindFirstChild("Dumbbells_v1"), "Dumbbells_v1 backup is missing; stopping")
-local v1Count = #equipment.Dumbbells_v1:GetChildren()
+local LIMITS = {
+	minParts = 20, maxParts = 150, -- DESIGN_STANDARD.md section 2.8
+	minLen = 3.0, maxLen = 6.2, maxAcross = 2.7,
+	maxEmitters = 4, maxRate = 40, maxLights = 2,
+	gripHalf = 0.55, -- nothing but the handle and its sleeve may enter |x| < gripHalf
+}
 
-local oldFolder = equipment:FindFirstChild("Dumbbells_v2")
-if oldFolder then oldFolder:Destroy() end
-local folder = Instance.new("Folder")
-folder.Name = "Dumbbells_v2"
-folder:SetAttribute("Version", 2)
-folder:SetAttribute("Status", "PROTOTYPE")
+---------------------------------------------------------------- validation
+local function validate(model: Model, tier: number)
+	local fails = {}
+	local function check(ok, msg) if not ok then table.insert(fails, msg) end end
 
-local report = {}
-for tier, t in TIERS do
-	current = Instance.new("Model")
-	current.Name = t[1]
-	weldTarget, hasJoint, attachTo = {}, {}, nil
-	t[3]()
-	local parts, emitters, lights = 0, 0, 0
-	for _, d in current:GetDescendants() do
+	local h = model.PrimaryPart
+	check(h ~= nil and h.Name == "Handle", "PrimaryPart is not Handle")
+	check(h ~= nil and h:FindFirstChild("Grip") ~= nil and h.Grip:IsA("Attachment"), "Grip attachment missing")
+
+	local parts, emitters, lights, rate = 0, 0, 0, 0
+	local unwelded, anchored, collide, badLight, inGrip = 0, 0, 0, 0, 0
+	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			parts += 1
-			if d ~= handlePart and not hasJoint[d] then
+			if d.Anchored then anchored += 1 end
+			if d.CanCollide or d.CanQuery or d.CanTouch or not d.Massless then collide += 1 end
+			if d ~= h then
+				local joined = false
+				for _, j in d:GetChildren() do
+					if (j:IsA("WeldConstraint") or j:IsA("Weld")) and j.Part1 == d and j.Part0 ~= nil and j.Part0:IsDescendantOf(model) then joined = true end
+				end
+				if not joined then unwelded += 1 end
+				if h and d.Name ~= "GripSleeve" then
+					local rel = h.CFrame:ToObjectSpace(d.CFrame)
+					local r = rel.Rotation
+					local hx = (math.abs(r.RightVector.X) * d.Size.X + math.abs(r.UpVector.X) * d.Size.Y + math.abs(r.LookVector.X) * d.Size.Z) / 2
+					if math.abs(rel.Position.X) - hx < LIMITS.gripHalf then inGrip += 1 end
+				end
+			end
+		elseif d:IsA("ParticleEmitter") then
+			emitters += 1
+			rate += d.Rate
+		elseif d:IsA("Light") then
+			lights += 1
+			if d:IsA("PointLight") and d.Shadows then badLight += 1 end
+		end
+	end
+	local size = model:GetExtentsSize()
+	check(unwelded == 0, unwelded .. " part(s) without a weld to the model")
+	check(anchored == 0, anchored .. " anchored part(s) in the asset")
+	check(collide == 0, collide .. " part(s) with collision/query/touch on or not massless")
+	check(parts >= LIMITS.minParts and parts <= LIMITS.maxParts, "part count " .. parts .. " outside " .. LIMITS.minParts .. "-" .. LIMITS.maxParts)
+	check(size.X >= LIMITS.minLen and size.X <= LIMITS.maxLen, string.format("length %.2f outside %.1f-%.1f", size.X, LIMITS.minLen, LIMITS.maxLen))
+	check(size.Y <= LIMITS.maxAcross and size.Z <= LIMITS.maxAcross, string.format("height/depth %.2f x %.2f over %.1f", size.Y, size.Z, LIMITS.maxAcross))
+	check(emitters <= LIMITS.maxEmitters, emitters .. " emitters over " .. LIMITS.maxEmitters)
+	check(rate <= LIMITS.maxRate, "emitter rate " .. rate .. " over " .. LIMITS.maxRate)
+	check(lights <= LIMITS.maxLights and badLight == 0, lights .. " lights (max " .. LIMITS.maxLights .. "), " .. badLight .. " with shadows")
+	check(inGrip == 0, inGrip .. " part(s) inside the grip zone")
+	check(model:GetAttribute("Tier") == tier and model:GetAttribute("Version") == 2, "Tier/Version attribute wrong")
+	check(type(model:GetAttribute("HoldScale")) == "number", "HoldScale attribute missing")
+
+	local line = string.format("%-4s %2d %-11s parts=%3d weld=ok:%s grip=%s anchored=%d collide=%d emit=%d(%2d/s) lights=%d size=%.1fx%.1fx%.1f hold=%.2f/%.2f",
+		#fails == 0 and "PASS" or "FAIL", tier, model.Name, parts, tostring(unwelded == 0), tostring(inGrip == 0), anchored, collide,
+		emitters, rate, lights, size.X, size.Y, size.Z, model:GetAttribute("HoldScale") or 0, model:GetAttribute("HoldOffset") or 0)
+	for _, f in fails do line ..= "\n       - " .. f end
+	return #fails == 0, line
+end
+
+---------------------------------------------------------------- transactional build
+-- 1 build everything into containers that are NOT in the DataModel
+-- 2 validate every model
+-- 3 only if all pass: parent the new containers, then remove the previous v2 ones
+-- 4 on any error or failed check: destroy the temporary containers; the previous v2 stays as it was
+-- Dumbbells_v1 and Workspace.Showcase are never referenced except for the presence check below.
+
+local equipment = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Equipment")
+assert(equipment:FindFirstChild("Dumbbells_v1"), "Dumbbells_v1 backup is missing; stopping before doing anything")
+local v1Before = #equipment.Dumbbells_v1:GetDescendants()
+local showcaseV1Before = workspace:FindFirstChild("Showcase") and #workspace.Showcase:GetDescendants() or -1
+
+local tempFolder = Instance.new("Folder")
+tempFolder.Name = "Dumbbells_v2"
+tempFolder:SetAttribute("Version", 2)
+tempFolder:SetAttribute("Status", "PROTOTYPE")
+local tempShow: Model? = nil
+local report = {}
+local allPass = true
+
+local function buildModels()
+	for tier, t in TIERS do
+		current = Instance.new("Model")
+		current.Name = t[1]
+		weldTarget, hasJoint, attachTo = {}, {}, nil
+		current.Parent = tempFolder -- tempFolder itself is outside the DataModel
+		t[3]()
+		for _, d in current:GetDescendants() do
+			if d:IsA("BasePart") and d ~= handlePart and not hasJoint[d] then
 				local w = Instance.new("WeldConstraint")
 				w.Part0 = weldTarget[d] or handlePart
 				w.Part1 = d
 				w.Parent = d
 			end
-		elseif d:IsA("ParticleEmitter") then
-			emitters += 1
-		elseif d:IsA("Light") then
-			lights += 1
 		end
+		current:SetAttribute("Tier", tier)
+		current:SetAttribute("TierId", t[1])
+		current:SetAttribute("DisplayName", t[2])
+		current:SetAttribute("Version", 2)
+		current:SetAttribute("HoldScale", t.hold[1])
+		current:SetAttribute("HoldOffset", t.hold[2])
+		local ok, line = validate(current, tier)
+		if not ok then allPass = false end
+		table.insert(report, line)
+		task.wait()
 	end
-	current:SetAttribute("Tier", tier)
-	current:SetAttribute("TierId", t[1])
-	current:SetAttribute("DisplayName", t[2])
-	current:SetAttribute("Version", 2)
-	current.Parent = folder
-	local size = current:GetExtentsSize()
-	table.insert(report, string.format("%2d %-11s parts=%3d emitters=%d lights=%d size=%.1f x %.1f x %.1f", tier, t[1], parts, emitters, lights, size.X, size.Y, size.Z))
-	task.wait()
 end
-folder.Parent = equipment
 
----------------------------------------------------------------- showcase
-local oldShow = workspace:FindFirstChild("Showcase_v2")
-if oldShow then oldShow:Destroy() end
-local show = Instance.new("Model")
-show.Name = "Showcase_v2"
 local O = V3(0, 300, 1100)
 local SPACING, SCALE = 8, 1.4
 
-local function S(name, size, cf, color, mat, props)
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Size = size
-	p.CFrame = cf
-	p.Color = color
-	p.Material = mat
-	p.Anchored = true
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	if props then for k, v in props do p[k] = v end end
-	p.Parent = show
-	return p
-end
-local function label(part, text, color)
-	local g = Instance.new("SurfaceGui")
-	g.Face = Enum.NormalId.Front
-	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	g.PixelsPerStud = 60
-	g.LightInfluence = 0
-	local t = Instance.new("TextLabel")
-	t.Size = UDim2.fromScale(1, 1)
-	t.BackgroundTransparency = 1
-	t.Font = Enum.Font.FredokaOne
-	t.TextScaled = true
-	t.TextColor3 = color
-	t.Text = text
-	t.Parent = g
-	g.Parent = part
-end
+local function buildShowcase()
+	local show = Instance.new("Model")
+	show.Name = "Showcase_v2"
+	tempShow = show
+	local function S(name, size, cf, color, mat, props)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = size
+		p.CFrame = cf
+		p.Color = color
+		p.Material = mat
+		p.Anchored = true
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		if props then for k, v in props do p[k] = v end end
+		p.Parent = show
+		return p
+	end
+	local function label(part, text, color)
+		local g = Instance.new("SurfaceGui")
+		g.Face = Enum.NormalId.Front
+		g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		g.PixelsPerStud = 60
+		g.LightInfluence = 0
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.fromScale(1, 1)
+		t.BackgroundTransparency = 1
+		t.Font = Enum.Font.FredokaOne
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.Text = text
+		t.Parent = g
+		g.Parent = part
+	end
 
-S("Floor", V3(92, 1, 30), CFrame.new(O + V3(0, 0, 2)), rgb(27, 31, 59), M.SmoothPlastic)
-S("BackWall", V3(92, 18, 1), CFrame.new(O + V3(0, 9, 16.5)), rgb(20, 22, 44), M.SmoothPlastic)
-S("SilhouetteBoard", V3(88, 7, 0.2), CFrame.new(O + V3(0, 13, 15.9)), rgb(214, 220, 240), M.SmoothPlastic)
-S("Shelf", V3(92, 0.6, 5), CFrame.new(O + V3(0, 9.6, 13.5)), rgb(38, 43, 82), M.SmoothPlastic)
-local title = S("Title", V3(40, 2.4, 0.3), CFrame.new(O + V3(0, 17.2, 15.8)), rgb(27, 31, 59), M.SmoothPlastic)
-label(title, "DUMBBELLS V2  -  PROTOTYPE  -  colour row / silhouette row", rgb(255, 200, 61))
-local spawnPad = S("ViewPoint", V3(6, 0.2, 6), CFrame.new(O + V3(0, 0.6, -9)), rgb(52, 58, 107), M.SmoothPlastic)
+	S("Floor", V3(92, 1, 30), CFrame.new(O + V3(0, 0, 2)), rgb(27, 31, 59), M.SmoothPlastic)
+	S("BackWall", V3(92, 18, 1), CFrame.new(O + V3(0, 9, 16.5)), rgb(20, 22, 44), M.SmoothPlastic)
+	S("SilhouetteBoard", V3(88, 7, 0.2), CFrame.new(O + V3(0, 13, 15.9)), rgb(214, 220, 240), M.SmoothPlastic)
+	S("Shelf", V3(92, 0.6, 5), CFrame.new(O + V3(0, 9.6, 13.5)), rgb(38, 43, 82), M.SmoothPlastic)
+	local title = S("Title", V3(40, 2.4, 0.3), CFrame.new(O + V3(0, 17.2, 15.8)), rgb(27, 31, 59), M.SmoothPlastic)
+	label(title, "DUMBBELLS V2  -  PROTOTYPE  -  colour row / silhouette row", rgb(255, 200, 61))
+	S("ViewPoint", V3(6, 0.2, 6), CFrame.new(O + V3(0, 0.6, -9)), rgb(52, 58, 107), M.SmoothPlastic)
 
-for tier, t in TIERS do
-	local x = (5.5 - tier) * SPACING -- tier 1 on the viewer's left (viewer looks toward +Z)
-	S("Pedestal", V3(1.4, 3.6, 3.6), CFrame.new(O + V3(x, 1.2, -2)) * Angles(0, 0, pi / 2), rgb(38, 43, 82), M.SmoothPlastic, { Shape = Enum.PartType.Cylinder })
-	S("PedestalGlow", V3(0.14, 3.8, 3.8), CFrame.new(O + V3(x, 1.7, -2)) * Angles(0, 0, pi / 2), t[4], M.Neon, { Shape = Enum.PartType.Cylinder })
-	local plate = S("NamePlate", V3(6.4, 1.1, 0.25), CFrame.new(O + V3(x, 1.0, -4.3)), rgb(18, 20, 43), M.SmoothPlastic)
-	label(plate, tier .. "  " .. string.upper(t[2]), t[4])
+	for tier, t in TIERS do
+		local x = (5.5 - tier) * SPACING -- tier 1 on the viewer's left (viewer looks toward +Z)
+		S("Pedestal", V3(1.4, 3.6, 3.6), CFrame.new(O + V3(x, 1.2, -2)) * Angles(0, 0, pi / 2), rgb(38, 43, 82), M.SmoothPlastic, { Shape = Enum.PartType.Cylinder })
+		S("PedestalGlow", V3(0.14, 3.8, 3.8), CFrame.new(O + V3(x, 1.7, -2)) * Angles(0, 0, pi / 2), t[4], M.Neon, { Shape = Enum.PartType.Cylinder })
+		local plate = S("NamePlate", V3(6.4, 1.1, 0.25), CFrame.new(O + V3(x, 1.0, -4.3)), rgb(18, 20, 43), M.SmoothPlastic)
+		label(plate, tier .. "  " .. string.upper(t[2]), t[4])
 
-	local m = folder[t[1]]:Clone()
-	m:ScaleTo(SCALE)
-	m.PrimaryPart.Anchored = true
-	m:PivotTo(CFrame.new(O + V3(x, 5.6, -2)))
-	tag(m, "LPDisplay", { SpinSpeed = 0.45, FloatAmp = 0.25, FloatPeriod = 3.2, Phase = tier * 0.6 })
-	m.Parent = show
+		local m = tempFolder[t[1]]:Clone()
+		m:ScaleTo(SCALE)
+		m.PrimaryPart.Anchored = true
+		m:PivotTo(CFrame.new(O + V3(x, 5.6, -2)))
+		tag(m, "LPDisplay", { SpinSpeed = 0.45, FloatAmp = 0.25, FloatPeriod = 3.2, Phase = tier * 0.6 })
+		m.Parent = show
 
-	local g = folder[t[1]]:Clone()
-	g.Name = t[1] .. "_Silhouette"
-	for _, d in g:GetDescendants() do
-		for _, tg in CollectionService:GetTags(d) do CollectionService:RemoveTag(d, tg) end
-		if d:IsA("ParticleEmitter") or d:IsA("Light") then
-			d:Destroy()
-		elseif d:IsA("BasePart") then
-			if d.Transparency < 1 then
+		local g = tempFolder[t[1]]:Clone()
+		g.Name = t[1] .. "_Silhouette"
+		for _, d in g:GetDescendants() do
+			for _, tg in CollectionService:GetTags(d) do CollectionService:RemoveTag(d, tg) end
+			if d:IsA("ParticleEmitter") or d:IsA("Light") then
+				d:Destroy()
+			elseif d:IsA("BasePart") and d.Transparency < 1 then
 				d.Color = rgb(30, 32, 46)
 				d.Material = M.SmoothPlastic
 				d.Transparency = 0
 				d.Reflectance = 0
 			end
 		end
+		g:ScaleTo(SCALE)
+		g.PrimaryPart.Anchored = true
+		g:PivotTo(CFrame.new(O + V3(x, 12.6, 13.5)))
+		g.Parent = show
+		task.wait()
 	end
-	g:ScaleTo(SCALE)
-	g.PrimaryPart.Anchored = true
-	g:PivotTo(CFrame.new(O + V3(x, 12.6, 13.5)))
-	g.Parent = show
-	task.wait()
-end
-show.Parent = workspace
 
-table.insert(report, "v1 models still present: " .. v1Count)
-table.insert(report, "showcase descendants: " .. #show:GetDescendants())
+	local displays, silhouettes = 0, 0
+	for _, c in show:GetChildren() do
+		if c:IsA("Model") and c.PrimaryPart and c.PrimaryPart.Anchored then
+			if CollectionService:HasTag(c, "LPDisplay") then displays += 1 else silhouettes += 1 end
+		end
+	end
+	if displays ~= #TIERS or silhouettes ~= #TIERS then
+		allPass = false
+		table.insert(report, string.format("FAIL showcase: %d display, %d silhouette models (want %d each)", displays, silhouettes, #TIERS))
+	else
+		table.insert(report, string.format("PASS showcase: %d display + %d silhouette models, anchored roots", displays, silhouettes))
+	end
+end
+
+local okBuild, err = pcall(function()
+	buildModels()
+	if allPass then buildShowcase() end
+end)
+
+local function discard(reason)
+	tempFolder:Destroy()
+	if tempShow then tempShow:Destroy() end
+	table.insert(report, "RESULT: NOT APPLIED - " .. reason)
+	table.insert(report, "previous Dumbbells_v2 kept: " .. tostring(equipment:FindFirstChild("Dumbbells_v2") ~= nil)
+		.. " | previous Showcase_v2 kept: " .. tostring(workspace:FindFirstChild("Showcase_v2") ~= nil))
+end
+
+if not okBuild then
+	discard("error while building: " .. tostring(err))
+elseif not allPass then
+	discard("validation failed (see FAIL lines)")
+else
+	-- swap: the new containers go in first, the previous ones are removed only afterwards
+	local oldFolder = equipment:FindFirstChild("Dumbbells_v2")
+	local oldShow = workspace:FindFirstChild("Showcase_v2")
+	if oldFolder then oldFolder.Name = "Dumbbells_v2__previous" end
+	if oldShow then oldShow.Name = "Showcase_v2__previous" end
+	local okSwap, swapErr = pcall(function()
+		tempFolder.Parent = equipment
+		task.wait()
+		assert(tempShow).Parent = workspace
+	end)
+	if okSwap then
+		if oldFolder then oldFolder:Destroy() end
+		if oldShow then oldShow:Destroy() end
+		table.insert(report, "RESULT: APPLIED - Dumbbells_v2 and Showcase_v2 replaced")
+	else
+		tempFolder:Destroy()
+		if tempShow then tempShow:Destroy() end
+		if oldFolder then oldFolder.Name = "Dumbbells_v2" end
+		if oldShow then oldShow.Name = "Showcase_v2" end
+		table.insert(report, "RESULT: ROLLED BACK - swap failed: " .. tostring(swapErr))
+	end
+end
+
+table.insert(report, string.format("untouched check: Dumbbells_v1 descendants %d -> %d | Workspace.Showcase descendants %d -> %d",
+	v1Before, #equipment.Dumbbells_v1:GetDescendants(), showcaseV1Before, workspace:FindFirstChild("Showcase") and #workspace.Showcase:GetDescendants() or -1))
 return table.concat(report, "\n")

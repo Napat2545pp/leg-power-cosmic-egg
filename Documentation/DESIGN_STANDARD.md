@@ -45,6 +45,14 @@ TESTED is never written without a recorded result. APPROVED is only ever set by 
 
 9. **Origin**: no Toolbox models, nothing copied from another game. Source route is recorded per asset in `ASSET_MANIFEST.md`.
 
+## 2b. Rules added after the Dumbbells V2 review (2026-12-06)
+
+10. **Builders are transactional.** A generator script builds off-tree, validates every model, and swaps only when all checks pass; on failure the previous version stays. It never references the previous generation's backup except to check it is untouched.
+11. **Every generated asset has automated validation** (root part, attachment points, welds, part count, dimensions, anchoring, collision flags, emitter and light counts). The validation output is pasted into the asset's record.
+12. **Held items are tested per tier, on a character, by overlap query** - never one scale for all tiers by assumption. Scale and offset are stored on the asset (`HoldScale`, `HoldOffset`).
+13. **Cosmetic motion is client-only, tag-driven, one shared loop, lazily resolved** (StreamingEnabled delivers a Model before its parts), culled by distance, with its measured cost published.
+14. **Light on a held item must not wash out the holder**: checked in a capture with a character, not only on a pedestal.
+
 ## 3. QC checklist (every asset, results go to `ASSET_MANIFEST.md`)
 
 - [ ] Shape and proportion seen in Studio, near and far

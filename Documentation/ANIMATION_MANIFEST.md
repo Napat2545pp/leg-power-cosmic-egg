@@ -1,7 +1,7 @@
 # ANIMATION MANIFEST
 
 Itemised list of every animation the game needs. Principles and feel: `ANIMATION_DIRECTION.md`.
-**Nothing in this list exists yet.** Status values: none · spike · made · tested.
+**No animation asset exists yet.** The only motion that exists is the procedural display prototype AN-D01..AN-D03 at the end of this file (PROTOTYPE). Every other row is NOT STARTED. Older rows use the earlier status values: none · spike · made · tested.
 
 ## Reference evidence
 The only character animation evidence is two stills of an overhead barbell hold (`REFERENCE_STUDY/Gameplay/gameplay_02…`, `gameplay_03…`). Walking, running, carrying, interacting, NPC and pet motion in the reference are **not verifiable** from stills. All timings below are our own design.
@@ -93,9 +93,21 @@ Status vocabulary from `DESIGN_STANDARD.md` section 1. Everything below is code-
 
 | ID | What | Trigger | Method | Status | Test result (Studio playtest 2026-12-06, 1 player) |
 |---|---|---|---|---|---|
-| AN-P01 | Display idle: slow spin + float | model tagged `LPDisplay` with anchored PrimaryPart, streamed in | Heartbeat sets root CFrame | PROTOTYPE, TESTED | 10/10 showcase models moving; Galaxy sample dY 0.028 stud, yaw 0.135 rad in 0.25 s |
-| AN-P02 | Energy pulse / flicker (neon parts, lights) | instance tagged `LPPulse` | Heartbeat sine on Transparency or Brightness | PROTOTYPE, TESTED | Neon Energy ring segment 0.28 -> 0.41 in 0.35 s; held Divine orb 0.00 -> 0.08 in 0.5 s; 134 tagged instances in Workspace |
-| AN-P03 | Rotating sub-assembly (Galaxy rings and moons, Divine halos) | hub part tagged `LPSpin` holding `SpinWeld` | Heartbeat rotates Weld.C0 about hub Y | PROTOTYPE, TESTED | Moon moved 0.704 stud relative to the handle in 0.4 s; halo weld changing while held by a character; 8 hubs |
+| AN-D01 | Display idle: slow spin + float | model tagged `LPDisplay` with anchored PrimaryPart, streamed in | Heartbeat sets root CFrame | PROTOTYPE, TESTED | 10/10 showcase models moving; Galaxy sample dY 0.028 stud, yaw 0.135 rad in 0.25 s |
+| AN-D02 | Energy pulse / flicker (neon parts, lights) | instance tagged `LPPulse` | Heartbeat sine on Transparency or Brightness | PROTOTYPE, TESTED | Neon Energy ring segment 0.28 -> 0.41 in 0.35 s; held Divine orb 0.00 -> 0.08 in 0.5 s; 134 tagged instances in Workspace |
+| AN-D03 | Rotating sub-assembly (Galaxy rings and moons, Divine halos) | hub part tagged `LPSpin` holding `SpinWeld` | Heartbeat rotates Weld.C0 about hub Y | PROTOTYPE, TESTED | Moon moved 0.704 stud relative to the handle in 0.4 s; halo weld changing while held by a character; 8 hubs |
 | AN-C (all character animations: hold, lift, train, jump) | - | to be defined per `ANIMATION_DIRECTION.md` | - | NOT STARTED | - |
 
 Triggers needed later for the real training animation: equip (dumbbell welded to hand), train input accepted by the server, rep peak (VFX burst), unequip.
+### Review fix 2026-12-06 (second pass)
+- IDs renamed AN-P01..03 -> **AN-D01..03** (D = display/equipment). AN-P is reserved for pets, as listed above.
+- `DisplayAnimator` rewritten: one Heartbeat connection; nothing is waited for (`WaitForChild` removed for both `LPDisplay` and `LPSpin`); entries are resolved lazily in a cull pass every 0.5 s and re-resolved when their part is gone; only entries in Workspace and within 220 studs of the camera are updated; pulses update at 20 Hz, spin and float every frame; `LPPulse` gained `Sharp` and `Invert` (travelling light on Neon Energy).
+- Retest (Studio playtest, 1 player, ten R15 rigs each holding one tier + the ten showcase models):
+
+| ID | Result |
+|---|---|
+| AN-D01 | PROTOTYPE, TESTED: showcase 10/10 moving |
+| AN-D02 | PROTOTYPE, TESTED while held: Power Core 4/4, Neon Energy 66/66, Crystal 12/12, Flame 45/46 in a 0.4 s sample (one part at a sine peak), Frost 2/2, Toxic Core 6/6, Divine 4/4 |
+| AN-D03 | PROTOTYPE, TESTED while held: Galaxy 6/6 spin welds, Divine 2/2 |
+
+- NOT TESTED: an explicit stream-out / stream-in cycle (the lazy path is the same code that handles first arrival, but no test moved the camera away and back); mobile; any real Animation asset.

@@ -1,24 +1,50 @@
 --!strict
 -- DisplayAnimator — PROTOTYPE procedural motion for display models and equipment details.
 -- Purely cosmetic and client-only: reads tags, never talks to the server, owns no gameplay state.
--- Not a finished animation asset (see Documentation/ANIMATION_MANIFEST.md).
+-- Not a finished animation asset (see Documentation/ANIMATION_MANIFEST.md, AN-D01..03).
 --
 -- Tags (CollectionService):
---   LPDisplay  Model with an anchored PrimaryPart   attrs SpinSpeed, FloatAmp, FloatPeriod, Phase
---   LPPulse    BasePart (Transparency) or Light (Brightness)   attrs Amp, Speed, Phase
+--   LPDisplay  Model with an anchored PrimaryPart     attrs SpinSpeed, FloatAmp, FloatPeriod, Phase
+--   LPPulse    BasePart (Transparency) / Light (Brightness)   attrs Amp, Speed, Phase, Sharp, Invert
 --   LPSpin     BasePart holding a Weld named "SpinWeld"; spins about its local Y   attrs Speed, Phase
+--
+-- Design notes
+-- * One Heartbeat connection for everything.
+-- * StreamingEnabled: a Model arrives before its parts, and parts stream out and back in. Nothing is
+--   waited for. Each entry is resolved lazily in the cull pass and re-resolved if its part went away.
+--   No task is spawned per instance, so a part that never arrives costs one table entry, not a thread.
+-- * Cull pass (every CULL_INTERVAL): keeps only entries that are in Workspace and within MAX_DISTANCE
+--   of the camera. The per-frame loops run over those short arrays only.
+-- * Pulses are cosmetic and update at PULSE_HZ; spin and float update every frame (they look steppy otherwise).
+-- * Measured cost is published as attributes on this script once per second (see STATS below).
 
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 
-type Display = { base: CFrame?, part: BasePart? }
-local displays: { [Instance]: Display } = {}
-local pulses: { [Instance]: number } = {} -- instance -> base value
-local spins: { [Instance]: { weld: Weld, base: CFrame } } = {}
+local PULSE_HZ = 20
+local CULL_INTERVAL = 0.5
+local MAX_DISTANCE = 220
+
+type DisplayEntry = { model: Model, part: BasePart?, base: CFrame?, spin: number, amp: number, period: number, phase: number }
+type PulseEntry = { inst: Instance, isPart: boolean, base: number, amp: number, speed: number, phase: number, sharp: number, invert: boolean }
+type SpinEntry = { hub: BasePart, weld: Weld?, base: CFrame?, speed: number, phase: number }
+
+local displays: { [Instance]: DisplayEntry } = {}
+local pulses: { [Instance]: PulseEntry } = {}
+local spins: { [Instance]: SpinEntry } = {}
+
+local activeDisplays: { DisplayEntry } = {}
+local activePulses: { PulseEntry } = {}
+local activeSpins: { SpinEntry } = {}
+
+local function num(inst: Instance, name: string, default: number): number
+	local v = inst:GetAttribute(name)
+	return if type(v) == "number" then v else default
+end
 
 local function watch(tagName: string, add: (Instance) -> (), remove: (Instance) -> ())
 	for _, inst in CollectionService:GetTagged(tagName) do
-		task.spawn(add, inst)
+		add(inst)
 	end
 	CollectionService:GetInstanceAddedSignal(tagName):Connect(add)
 	CollectionService:GetInstanceRemovedSignal(tagName):Connect(remove)
@@ -26,74 +52,161 @@ end
 
 watch("LPDisplay", function(inst)
 	if inst:IsA("Model") then
-		displays[inst] = {}
+		displays[inst] = {
+			model = inst, part = nil, base = nil,
+			spin = num(inst, "SpinSpeed", 0.5), amp = num(inst, "FloatAmp", 0.25),
+			period = math.max(num(inst, "FloatPeriod", 3), 0.1), phase = num(inst, "Phase", 0),
+		}
 	end
 end, function(inst)
 	displays[inst] = nil
 end)
 
 watch("LPPulse", function(inst)
-	if inst:IsA("BasePart") then
-		pulses[inst] = inst.Transparency
-	elseif inst:IsA("Light") then
-		pulses[inst] = inst.Brightness
+	local isPart = inst:IsA("BasePart")
+	if isPart or inst:IsA("Light") then
+		pulses[inst] = {
+			inst = inst, isPart = isPart,
+			base = if isPart then (inst :: BasePart).Transparency else (inst :: Light).Brightness,
+			amp = num(inst, "Amp", 0.3), speed = num(inst, "Speed", 3), phase = num(inst, "Phase", 0),
+			sharp = math.max(num(inst, "Sharp", 1), 1), invert = inst:GetAttribute("Invert") == true,
+		}
 	end
 end, function(inst)
 	pulses[inst] = nil
 end)
 
 watch("LPSpin", function(inst)
-	local weld = inst:WaitForChild("SpinWeld", 5)
-	if weld and weld:IsA("Weld") then
-		spins[inst] = { weld = weld, base = weld.C0 }
+	if inst:IsA("BasePart") then
+		spins[inst] = { hub = inst, weld = nil, base = nil, speed = num(inst, "Speed", 1), phase = num(inst, "Phase", 0) }
 	end
 end, function(inst)
 	spins[inst] = nil
 end)
 
-local function num(inst: Instance, name: string, default: number): number
-	local v = inst:GetAttribute(name)
-	return if type(v) == "number" then v else default
+local function near(position: Vector3, cameraPosition: Vector3): boolean
+	return (position - cameraPosition).Magnitude <= MAX_DISTANCE
 end
 
-RunService.Heartbeat:Connect(function()
-	local t = os.clock()
+local function cull()
+	local camera = workspace.CurrentCamera
+	local camPos = if camera then camera.CFrame.Position else Vector3.zero
+	table.clear(activeDisplays)
+	table.clear(activePulses)
+	table.clear(activeSpins)
 
-	for model, d in displays do
-		-- With StreamingEnabled the Model arrives long before its parts, and parts can stream
-		-- out and back in, so the anchored root is resolved lazily here, not at tag time.
+	for _, d in displays do
 		if d.part == nil or d.part.Parent == nil then
-			d.part = nil
-			local root = (model :: Model).PrimaryPart
+			d.part, d.base = nil, nil
+			local root = d.model.PrimaryPart
 			if root and root.Anchored then
 				d.part = root
 				d.base = root.CFrame -- the server never moves it, so this is the rest pose
 			end
 		end
-		if d.part and d.base and d.part:IsDescendantOf(workspace) then
-			local phase = num(model, "Phase", 0)
-			local bob = num(model, "FloatAmp", 0.25) * math.sin(t * 2 * math.pi / num(model, "FloatPeriod", 3) + phase)
-			d.part.CFrame = CFrame.new(d.base.Position + Vector3.new(0, bob, 0))
-				* CFrame.Angles(0, t * num(model, "SpinSpeed", 0.5) + phase, 0)
-				* d.base.Rotation
+		if d.part and d.base and d.part:IsDescendantOf(workspace) and near(d.base.Position, camPos) then
+			table.insert(activeDisplays, d)
 		end
 	end
 
-	for inst, base in pulses do
+	for _, p in pulses do
+		local inst = p.inst
 		if inst:IsDescendantOf(workspace) then
-			local wave = 0.5 + 0.5 * math.sin(t * num(inst, "Speed", 3) + num(inst, "Phase", 0))
-			local amp = num(inst, "Amp", 0.3)
-			if inst:IsA("BasePart") then
-				inst.Transparency = math.clamp(base + amp * wave, 0, 1)
-			elseif inst:IsA("Light") then
-				inst.Brightness = base * (1 - amp * wave)
+			local part: Instance? = if p.isPart then inst else inst.Parent
+			if part and part:IsA("BasePart") and near(part.Position, camPos) then
+				table.insert(activePulses, p)
 			end
 		end
 	end
 
-	for inst, s in spins do
-		if inst:IsDescendantOf(workspace) then
-			s.weld.C0 = s.base * CFrame.Angles(0, t * num(inst, "Speed", 1) + num(inst, "Phase", 0), 0)
+	for _, s in spins do
+		if s.weld == nil or s.weld.Parent == nil then
+			s.weld, s.base = nil, nil
+			local w = s.hub:FindFirstChild("SpinWeld") -- no waiting: tried again on the next cull pass
+			if w and w:IsA("Weld") then
+				s.weld = w
+				s.base = w.C0
+			end
+		end
+		if s.weld and s.base and s.hub:IsDescendantOf(workspace) and near(s.hub.Position, camPos) then
+			table.insert(activeSpins, s)
 		end
 	end
+end
+
+-- STATS: read with script:GetAttribute(...) from a test, or in the Properties panel.
+local statFrames, statMs, statMaxMs, statUpdates, statClock = 0, 0, 0, 0, os.clock()
+local function publishStats(now: number)
+	local span = now - statClock
+	script:SetAttribute("ActiveDisplays", #activeDisplays)
+	script:SetAttribute("ActivePulses", #activePulses)
+	script:SetAttribute("ActiveSpins", #activeSpins)
+	script:SetAttribute("Registered", (function()
+		local n = 0
+		for _ in displays do n += 1 end
+		for _ in pulses do n += 1 end
+		for _ in spins do n += 1 end
+		return n
+	end)())
+	script:SetAttribute("AvgMsPerFrame", if statFrames > 0 then statMs / statFrames else 0)
+	script:SetAttribute("MaxMsPerFrame", statMaxMs)
+	script:SetAttribute("UpdatesPerFrame", if statFrames > 0 then statUpdates / statFrames else 0)
+	script:SetAttribute("FramesPerSecond", if span > 0 then statFrames / span else 0)
+	statFrames, statMs, statMaxMs, statUpdates, statClock = 0, 0, 0, 0, now
+end
+
+local cullClock, pulseClock = 0, 0
+
+RunService.Heartbeat:Connect(function(dt: number)
+	local started = os.clock()
+	local t = started
+	local updates = 0
+
+	cullClock -= dt
+	if cullClock <= 0 then
+		cullClock = CULL_INTERVAL
+		cull()
+	end
+
+	for _, d in activeDisplays do
+		local part, base = d.part, d.base
+		if part and base and part.Parent then
+			local bob = d.amp * math.sin(t * 2 * math.pi / d.period + d.phase)
+			part.CFrame = CFrame.new(base.Position + Vector3.new(0, bob, 0)) * CFrame.Angles(0, t * d.spin + d.phase, 0) * base.Rotation
+			updates += 1
+		end
+	end
+
+	for _, s in activeSpins do
+		local weld, base = s.weld, s.base
+		if weld and base and weld.Parent then
+			weld.C0 = base * CFrame.Angles(0, t * s.speed + s.phase, 0)
+			updates += 1
+		end
+	end
+
+	pulseClock -= dt
+	if pulseClock <= 0 then
+		pulseClock = 1 / PULSE_HZ
+		for _, p in activePulses do
+			local inst = p.inst
+			if inst.Parent then
+				local wave = (0.5 + 0.5 * math.sin(t * p.speed + p.phase)) ^ p.sharp
+				if p.invert then wave = 1 - wave end
+				if p.isPart then
+					(inst :: BasePart).Transparency = math.clamp(p.base + p.amp * wave, 0, 1)
+				else
+					(inst :: Light).Brightness = p.base * (1 - p.amp * wave)
+				end
+				updates += 1
+			end
+		end
+	end
+
+	local ms = (os.clock() - started) * 1000
+	statFrames += 1
+	statMs += ms
+	statUpdates += updates
+	if ms > statMaxMs then statMaxMs = ms end
+	if started - statClock >= 1 then publishStats(started) end
 end)

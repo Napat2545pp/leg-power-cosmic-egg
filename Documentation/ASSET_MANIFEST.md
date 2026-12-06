@@ -27,6 +27,11 @@ Instance path prefix: `ReplicatedStorage.Assets.Equipment.Dumbbells_v2.` — dis
 
 Applies to all ten: `Handle` PrimaryPart + `Grip` attachment present, 0 unwelded parts (checked by script in Play); no Output errors in two playtests (only the old BUG-004 warning). **Not tested:** performance (BUG-017), mobile, every tier individually in the hand (only tiers 8 and 10), any lift animation, UI-shop thumbnail rendering (ViewportFrame). **Not APPROVED** — owner review pending.
 
+### Review fix 2026-12-06 — current state of the ten (supersedes the Test Result column above where it differs)
+
+Rebuilt by the transactional builder; all ten **PASS** automated validation (output in `DUMBBELLS_V2.md` §8.2). Reworked: Neon Energy (now 148 parts), Crystal (124), Flame (84); the other seven unchanged. Every tier was held by an R15 rig in Play at its `HoldScale` / `HoldOffset` (1.0 / 0 for all, Galaxy 1.0 / 0.15): 0 body intersections on a blocky rig and on the owner's avatar; emitters, pulse and spin running while held. Quality Status of all ten stays **PROTOTYPE**. Bug status: `BUG_REPORT.md` BUG-015..024. Captures: `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_review_fix/` (4 PNG).
+Still NOT TESTED: frame rate, mobile, lift animation, shop thumbnail, accessories and other body types, stream-out/in cycle.
+
 ## Published Roblox assets (owner's account, created by the Studio mesh generator) — v1, superseded for dumbbells, kept as backup
 
 | Asset | Asset ID | Used at | Quality | Issues |

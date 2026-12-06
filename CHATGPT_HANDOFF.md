@@ -113,6 +113,15 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 - Honest gaps: performance not measured (Studio was throttled to exactly 300 ms/frame under MCP, with or without the assets — BUG-017); no phone test; no lift animation; Crystal is visibly the weakest (BUG-015); hold scale undecided (BUG-016); UI architecture (Phase 4) not started.
 - Reviewer attention: (a) is a Parts builder an acceptable interim route versus waiting for D-012, given 806 parts for the set? (b) `DisplayAnimator` runs one Heartbeat loop over every tagged instance and calls `IsDescendantOf` per instance per frame — fine at ~150 instances, should it be bucketed before pets arrive? (c) with StreamingEnabled a Model replicates before its parts (cause of BUG-018) — the same trap will apply to farms and pets.
 
+### Review fix, second pass on 2026-12-06 (answers the review of `f8b0884`)
+- **Builder**: transactional (off-tree build, validate, swap, keep previous on failure) with automated validation of root part, grip, welds, part count, dimensions, anchoring, collision flags, emitters, lights, grip-zone clearance. Tested with a forced validation failure and a forced runtime error.
+- **Models**: Crystal, Flame, Neon Energy reworked; other seven unchanged. Part counts now 52/60/60/148/124/84/106/62/86/146.
+- **Hold test, all ten**: overlap query on a blocky R15 rig and the owner's avatar. Scale 1.0 is clean for every tier (Galaxy needs 0.15 outward); 0.8 makes four tiers touch the leg. Stored as `HoldScale` / `HoldOffset` attributes - no game code reads them yet.
+- **DisplayAnimator**: no `WaitForChild`, lazy resolution in a 0.5 s cull pass, distance cull 220 studs, pulses at 20 Hz, one Heartbeat, stats as script attributes. Measured 3.23 ms per Heartbeat for 352 updates on a throttled Studio client (worst case).
+- **Not done / not tested**: real frame rate (BUG-017), mobile, stream-out/in cycle, other avatars and accessories (BUG-024), lift animation, shop thumbnail. Status stays PROTOTYPE; the owner has not approved any tier.
+- Bug statuses BUG-015..024: `BUG_REPORT.md` is the single source.
+- Reviewer attention: (a) is 3.2 ms for 352 per-instance updates a reason to batch neon pulses per ring before going further? (b) validation limits live in the builder (`LIMITS`) - should they move to a shared config so eggs and pets reuse them? (c) scale 1.0 means a dumbbell 61-107 % of character height - design opinion wanted.
+
 ## 10. Important decisions
 
 Full list in `DECISIONS.md`. Ones worth a reviewer's opinion:

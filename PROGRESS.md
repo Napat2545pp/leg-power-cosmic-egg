@@ -13,6 +13,9 @@ TESTED in Studio: grip + welds on all ten, two tiers held by a character, motion
 
 Git: the work above is committed as `f8b0884`; pushed to `origin/feature/reference-study` together with the follow-up status commit (verify with `git log origin/feature/reference-study`). The models themselves are in the Studio place only, not in git.
 
+### Dumbbells V2 review fix (2026-12-06, second pass)
+Builder made transactional with automated validation (TESTED incl. two forced failures). Crystal, Flame and Neon Energy reworked. All ten tiers hold-tested on an R15 rig and on the owner's avatar: scale 1.0, Galaxy +0.15 offset, no body intersection. `DisplayAnimator` rewritten (lazy, culled, 20 Hz pulses, stats). Lights toned down and checked with characters. Status remains **PROTOTYPE**; frame rate and mobile still NOT TESTED. Record: `Documentation/DUMBBELLS_V2.md` §8.
+
 ## Collaboration setup (2026-12-06)
 
 Documents for an external reviewer were added: `CLAUDE.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`; `README.md` rewritten; `.gitignore` added. Earlier README/PROGRESS are in `Documentation/_archive/`.

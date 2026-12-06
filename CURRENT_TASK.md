@@ -2,7 +2,27 @@
 
 Last updated: 2026-12-06
 
-## Now: Finalize design & start real development — Dumbbells V2 built as PROTOTYPE, waiting for owner review
+## Now: Dumbbells V2 review fix (second pass) — done, still PROTOTYPE, waiting for owner review
+
+Reviewer's list after commit `f8b0884`, and what was done (details and real outputs: `Documentation/DUMBBELLS_V2.md` §8):
+
+| # | Item | State |
+|---|---|---|
+| 1 | Builder safety | Transactional build + automated validation. TESTED: forced validation failure and forced runtime error both left the previous v2 untouched; normal run applied. |
+| 2 | Model polish | Crystal, Flame, Neon Energy reworked; the other seven untouched. Seen in Studio. Owner review pending. |
+| 3 | Hold test | All ten on an R15 rig and on the owner's avatar. Result: scale 1.0 for all, Galaxy +0.15 outward; 0 body intersections. Smaller scales were worse. Size at 1.0 needs the owner's eye. |
+| 4 | DisplayAnimator | No `WaitForChild`; lazy resolution; one Heartbeat; distance cull; pulses at 20 Hz; published stats. TESTED for first arrival; stream-out/in cycle NOT TESTED. |
+| 5 | Lighting & VFX | Lights toned down, checked with characters holding every tier. Mobile NOT TESTED. |
+| 6 | Docs | AN-D01..03 namespace; "nothing exists" line corrected; BUG-015..024 statuses live in `BUG_REPORT.md` only. |
+
+Changed files in this pass (committed in the same commit as this note and pushed to `origin/feature/reference-study` with the owner's approval; see `git log`):
+`tools/builders/build_dumbbells_v2.luau`, `Game/StarterPlayer/StarterPlayerScripts/Client/DisplayAnimator.client.luau`, `Documentation/DUMBBELLS_V2.md`, `DESIGN_STANDARD.md`, `ASSET_MANIFEST.md`, `ANIMATION_MANIFEST.md`, `VFX_MANIFEST.md`, `BUG_REPORT.md`, `CHATGPT_HANDOFF.md`, `CURRENT_TASK.md`, `PROGRESS.md`, and 4 new PNG in `REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_review_fix/`.
+Not touched: DataService, remotes, farm, gameplay, UI, `Dumbbells_v1`, `Workspace.Showcase`. No egg or pet was made.
+
+Open after this pass: BUG-017 frame rate unmeasured, BUG-023 animator cost, BUG-016 size decision, BUG-024 other bodies, mobile.
+
+---
+## History: Finalize design & start real development — Dumbbells V2 built as PROTOTYPE (first pass)
 
 Status words now follow `Documentation/DESIGN_STANDARD.md` §1 (NOT STARTED / IN PROGRESS / PROTOTYPE / IMPLEMENTED / TESTED / APPROVED).
 

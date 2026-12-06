@@ -93,3 +93,10 @@ Test (Studio playtest 2026-12-06): 16 emitters streamed in on the showcase, 16 e
 | VFX-D10 | Divine | Aura | 8 | spinning halos, orb pulse, gold light | PROTOTYPE |
 
 Tiers 1-2 deliberately have no VFX. Budget check against `DESIGN_STANDARD.md` section 2.8: max total rate on one item 32 /s (Flame), max 4 emitters, 2 lights - inside the proposed budget; the budget itself is unmeasured.
+### Review fix 2026-12-06 (second pass)
+- Flame: fire 14 /s + embers 5 /s per head (total 38 /s for the item, budget 40); flame tongues rebuilt from overlapping spheres with a hot inner core.
+- Neon Energy: still no emitter; ring pulse changed to a travelling bright lobe (`Sharp`, `Invert`), light brightness lowered so the dark carrier structure stays readable.
+- Crystal: sparkles unchanged (6 /s per head); glowing core rod and core band added.
+- All PointLights: range x0.75, brightness x0.5 against the first build. Highest value now 0.90 (Divine).
+- Test, in a playtest: with each tier held by an R15 rig, every emitter was enabled (PowerCore 2/2, Crystal 2/2, Flame 4/4, Frost 2/2, ToxicCore 2/2, Galaxy 2/2, Divine 2/2). In the captures of the hold row and of the owner's avatar holding Flame, neither the rig nor the avatar is washed out and no effect hides the character (`REFERENCE_SCREENSHOTS/dumbbells_v2/2026-12-06_review_fix/`).
+- NOT TESTED: particle motion by eye (stills only), mobile, low graphics quality levels.
