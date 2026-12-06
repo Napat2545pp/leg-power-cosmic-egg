@@ -15,6 +15,8 @@ Git 2.56.1 is installed; `D:\Roblox` is a repository on `main` with `origin` set
 
 Study and documents only. 20 owner screenshots stored in `REFERENCE_STUDY/`; analysis in `REFERENCE_ANALYSIS.md` §3; seven direction documents in `Documentation/` (map, models, animation, UI plan, UI animation, Figma workflow, asset requirements). The reference experience could not be entered by Claude Code, and no motion was observed, so animation and transition specs are our own proposals. UI design is **not** finished — more references are expected. Nothing was built.
 
+A second pass added the manifest set requested by the owner: `WORLD_DESIGN.md`, `ART_DIRECTION.md`, `ANIMATION_MANIFEST.md`, `VFX_MANIFEST.md`, `UI_DESIGN_SYSTEM.md`, `ASSET_MANIFEST.md`, and a per-topic coverage table in `REFERENCE_ANALYSIS.md` §3.0b. No new evidence; of the brief's required documents only `SECURITY_CHECKLIST.md` is still missing.
+
 ## Reference Map system (2026-12-06)
 
 `REFERENCE_SCREENSHOTS/` holds six PNG captures of the current map and empty folders for the owner's reference images; `REFERENCE_ANALYSIS.md` is the shared analysis document for the reviewer. Captures showed that farm pads and training mats are buried under terrain grass (BUG-013). Phase 2 is paused at the owner's request; the map was not changed.

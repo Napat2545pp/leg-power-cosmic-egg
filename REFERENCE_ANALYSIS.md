@@ -49,6 +49,21 @@ Images: `REFERENCE_STUDY/` (20 files, index in its README) plus 2 images seen in
 - Public metadata read on 2026-12-06: name "Steal An Egg", group-owned, max 7 players, genre Simulation/Tycoon. Its public description talks about stealing eggs, a treadmill and Speed. **The screenshots show something else**: tossing eggs, a Strength stat, lifting barbells, pets in a pen. Either the experience changed and its description is stale, or the screenshots are from a different experience. This does not change the visual analysis but the owner should confirm.
 - **Not visible in any image, therefore not analysed:** whole-map layout, spawn point, NPCs, character/NPC/pet animation, hatch sequence, VFX in motion, sound, window open/close transitions, hover states, mobile layout. These need video or more captures.
 
+### 3.0b Coverage of the eight requested topics
+
+Evidence is unchanged since the first pass: 20 stored stills + 2 stills seen in chat. "Not verifiable" means no image shows it; nothing is filled in from memory or guesswork.
+
+| # | Topic | Evidence | Status | Where analysed / what is missing |
+|---|---|---|---|---|
+| 1 | Map layout and areas | 1 wide still of pens, partial views behind UI | **Partial** | §3.1. Missing: overview, spawn, distances between areas, how many plots, paths |
+| 2 | 3D models: eggs, pets, NPC, shops, buildings, decoration | Eggs on stands (2), pets in pens (several, partly cropped), 2 stalls, leaderboards, fences, gift pile, 2 barbells | **Partial** | §3.1. **No NPC appears in any image.** No building interiors, no decoration close-ups, no egg-hatch model states |
+| 3 | Character animation: walk, run, carry, interact, play | 2 stills of the overhead barbell hold | **Not verifiable** | Only a pose is known. Needs video |
+| 4 | VFX on models | Static glow discs under eggs/stalls, sparkles on a gold pet, spikes/aura shapes on barbells, a blood-like splash decal under one player's avatar | **Partial (static only)** | Motion, timing, particle behaviour unknown. Needs video |
+| 5 | UI windows, buttons, HUD, shop, inventory | 14 UI stills + 3 gameplay stills | **Good for layout and styling** | §3.3. Missing: egg hatch screen, pet detail, upgrade/rebirth, world select, quests, daily rewards, mobile layout |
+| 6 | UI animation: open, close, hover, press | none | **Not verifiable** | Needs video. Our spec in `Documentation/UI_ANIMATION_SPEC.md` is our own proposal |
+| 7 | Shops and NPC sellers | 2 world stalls, egg stands with Robux prices, 5 shop-window stills | **Partial** | Stalls are unmanned in the stills; whether NPC sellers exist is unknown |
+| 8 | Power buttons and in-play display | Full HUD still, stat rows, context button, XP bar, floating gains, boost card, tap indicator | **Good** | §3.3 rows "HUD" and "Training HUD" |
+
 ### 3.1 World and environment (from 6 images)
 
 | Observed | Where |

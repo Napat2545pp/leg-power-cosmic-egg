@@ -1,0 +1,88 @@
+# ANIMATION MANIFEST
+
+Itemised list of every animation the game needs. Principles and feel: `ANIMATION_DIRECTION.md`.
+**Nothing in this list exists yet.** Status values: none · spike · made · tested.
+
+## Reference evidence
+The only character animation evidence is two stills of an overhead barbell hold (`REFERENCE_STUDY/Gameplay/gameplay_02…`, `gameplay_03…`). Walking, running, carrying, interacting, NPC and pet motion in the reference are **not verifiable** from stills. All timings below are our own design.
+
+Type: **Asset** = `Animation` on the R15 rig (must be uploaded to the owner's account; route not yet proven) · **Proc** = procedural on the client (CFrame/Motor6D) · **Tween** = TweenService on instances.
+
+## Character
+
+| ID | Name | Type | Loop | Length | Trigger | Priority | Status |
+|---|---|---|---|---|---|---|---|
+| AN-C01 | Idle | default Roblox | yes | — | standing | P3 | none (default used) |
+| AN-C02 | Walk / Run | default Roblox | yes | — | moving | P3 | none (default used) |
+| AN-C03 | Train rep — light (tiers 1–3) | Asset | no | 0.45 s | rep validated | P1 | none |
+| AN-C04 | Train rep — heavy (tiers 4–7) | Asset | no | 0.60 s | rep validated | P1 | none |
+| AN-C05 | Train rep — cosmic (tiers 8–10) | Asset | no | 0.80 s | rep validated | P2 | none |
+| AN-C06 | Hold equipment idle | Asset | yes | 2.0 s | equipped, not training | P2 | none |
+| AN-C07 | Jump charge | Asset | hold | — | holding jump on a pad | P1 | none |
+| AN-C08 | Jump launch | Asset | no | 0.25 s | release | P1 | none |
+| AN-C09 | Air loop | Asset | yes | 1.0 s | airborne after launch | P1 | none |
+| AN-C10 | Land | Asset | no | 0.30 s | touchdown | P1 | none |
+| AN-C11 | Equip / Unequip | Tween + Proc | no | 0.30 s | equipment change | P2 | none |
+| AN-C12 | Reward cheer | Asset | no | 0.80 s | big reward while idle | P3 | none |
+| AN-C13 | Interact (shop / NPC) | Asset | no | 0.50 s | prompt used | P3 | none |
+
+## NPC (5)
+
+| ID | Name | Type | Status |
+|---|---|---|---|
+| AN-N01 | Trainer idle (flex cycle) | Proc/Asset | none |
+| AN-N02 | Egg keeper idle (pets an egg) | Proc/Asset | none |
+| AN-N03 | Tinkerer idle (hammer taps) | Proc/Asset | none |
+| AN-N04 | Shrine spirit idle (float, rings rotate) | Proc | none |
+| AN-N05 | Quest giver idle (croak, blink) | Proc/Asset | none |
+| AN-N06 | Look at nearest player (shared) | Proc | none |
+| AN-N07 | Greet when prompt opens (shared) | Proc | none |
+
+## Pets (system, applies to all 100+)
+
+| ID | Name | Type | Status |
+|---|---|---|---|
+| AN-P01 | Idle bob + breathe + blink | Proc | none |
+| AN-P02 | Follow with spring lag | Proc | none |
+| AN-P03 | Hop on stop | Proc | none |
+| AN-P04 | Signature part sway (ears, tail, wings, orbit) | Proc | none |
+| AN-P05 | Play emote on farm platform | Proc | none |
+| AN-P06 | Spawn pop (hatch result, place on farm) | Tween | none |
+
+## Eggs
+
+| ID | Name | Type | Length | Status |
+|---|---|---|---|---|
+| AN-E01 | Display idle (slow turn, bob) | Proc | loop | none |
+| AN-E02 | Shake ×3 | Tween | 0.6–1.2 s | none |
+| AN-E03 | Crack and burst | Tween | 0.3 s | none |
+| AN-E04 | Short hatch for auto mode | Tween | 0.4 s | none |
+
+## Equipment and world
+
+| ID | Name | Type | Status |
+|---|---|---|---|
+| AN-W01 | Dumbbell display hover/rotate | Proc | none |
+| AN-W02 | Portal dormant → ignite → loop | Tween | none |
+| AN-W03 | Launch pad pulse | Tween | none |
+| AN-W04 | Chest / gift claimable bounce | Tween | none |
+| AN-W05 | Pet platform ring pulse on income tick | Tween | none |
+| AN-W06 | Farm gate sign swap on owner change | Tween | none |
+
+## Camera
+
+| ID | Name | Tier | Status |
+|---|---|---|---|
+| AN-K01 | Launch kick + FOV widen | Starter → Cosmic, scaled | none |
+| AN-K02 | Landing nudge | scaled by height | none |
+| AN-K03 | Hatch focus (skippable) | by rarity | none |
+
+## UI
+UI motion is specified in `UI_ANIMATION_SPEC.md` and is not listed again here.
+
+## Rules
+No animation blocks movement input; every loop ≤ 2 s; gameplay results never wait for an animation; anything longer than 1.2 s is skippable.
+
+## Open items
+- Route for `Asset` animations (Studio MCP `generate_animation` vs. scripted KeyframeSequences published by the owner) — spike not run.
+- Video of the reference to compare feel.

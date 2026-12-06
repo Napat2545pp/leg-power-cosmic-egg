@@ -96,7 +96,13 @@ See `BUG_REPORT.md` (BUG-001 … BUG-012). Highest: BUG-001 Live data untested, 
 - `REFERENCE_ANALYSIS.md` §3: what the stills show (world, loop, UI system), what we adopt as principles, what we will not copy, policy flags. §3.0 lists what could **not** be observed (layout, spawn, NPCs, all motion).
 - Direction documents for review: `Documentation/MAP_VISUAL_DIRECTION.md`, `MODEL_ART_DIRECTION.md`, `ANIMATION_DIRECTION.md`, `UI_DESIGN_PLAN.md`, `UI_ANIMATION_SPEC.md`, `FIGMA_WORKFLOW.md`, `ASSET_REQUIREMENTS.md`.
 - Reviewer attention: (a) the zone plan in MAP_VISUAL_DIRECTION §2 keeps the tested farm ring and model contract; (b) UI_DESIGN_PLAN §3 claims 20 windows with distinct body structures — challenge any that are too similar; (c) ASSET_REQUIREMENTS shows ~90 unique meshes before pets while the only working mesh route publishes each one to the owner's account (D-012).
-- Branch `feature/reference-study`, uncommitted. No code, map or Figma change.
+- Branch `feature/reference-study`, committed as `7f49189`, not pushed. No code, map or Figma change.
+
+### Later still on 2026-12-06 — manifest set (documents only, uncommitted)
+- No new reference evidence. `REFERENCE_ANALYSIS.md` §3.0b now states, per requested topic, what is verified and what is **not verifiable** from stills (character animation, UI animation, NPCs, map overview, VFX in motion).
+- Added `Documentation/WORLD_DESIGN.md`, `ART_DIRECTION.md`, `ANIMATION_MANIFEST.md`, `VFX_MANIFEST.md`, `UI_DESIGN_SYSTEM.md`, `ASSET_MANIFEST.md`. Roles of all direction documents are listed in `CURRENT_TASK.md`.
+- Everything in the manifests is status "none" except what `ASSET_MANIFEST.md` lists as existing (13 generated meshes, grey-box farms, first-pass hub, a Figma draft).
+- Reviewer attention: `WORLD_DESIGN.md` §2 proposes worlds 2–8 as separate streamed areas in one place with jump-validated first arrival, and §5 lists what is unproven (one place vs. TeleportService, per-client lighting). `UI_DESIGN_SYSTEM.md` is a draft pending more owner references; no typeface is chosen.
 
 ## 10. Important decisions
 

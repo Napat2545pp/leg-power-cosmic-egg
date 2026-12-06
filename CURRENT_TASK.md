@@ -15,7 +15,14 @@ Done (documents only; no map, model, code or Figma change):
 
 Not possible from stills (needs owner video or captures): map overview, spawn, NPCs, all animation, VFX in motion, window transitions, mobile layout.
 
-Git: branch `feature/reference-study` (cut from `feature/farm-world` at `a06ebf0`). All of the above is **uncommitted**. Nothing pushed since `fcb5f4e`.
+Git: branch `feature/reference-study` (cut from `feature/farm-world` at `a06ebf0`). The above was committed as `7f49189` (reference images git-ignored). Nothing pushed since `fcb5f4e`.
+
+### Second pass, same day — manifest set (uncommitted)
+Owner asked for the reference analysis under eight topics and for six more documents. **No new evidence arrived** (still 20 stored stills + 2 seen in chat); this pass reorganises and itemises, it does not add observations.
+- `REFERENCE_ANALYSIS.md` §3.0b: coverage table for the eight topics — map partial, 3D models partial (no NPC in any image), character animation not verifiable, VFX static only, UI good for layout/styling, UI animation not verifiable, shops/NPC sellers partial, HUD/power display good.
+- New in `Documentation/`: `WORLD_DESIGN.md` (8 worlds, travel, per-world identity), `ART_DIRECTION.md` (identity, palette, rules), `ANIMATION_MANIFEST.md` (itemised, IDs, all "none"), `VFX_MANIFEST.md` (itemised; 7 emitters exist), `UI_DESIGN_SYSTEM.md` (tokens, components, layout-by-function, HUD placement), `ASSET_MANIFEST.md` (what exists, with asset IDs and issues).
+- Document roles, to avoid overlap: `MAP_VISUAL_DIRECTION` = island layout · `WORLD_DESIGN` = all worlds · `ART_DIRECTION` = global rules · `MODEL_ART_DIRECTION` = per-family model rules · `ANIMATION_DIRECTION` = feel · `ANIMATION_MANIFEST` = list · `UI_DESIGN_PLAN` = the 20 windows · `UI_DESIGN_SYSTEM` = tokens/components · `ASSET_REQUIREMENTS` = to make · `ASSET_MANIFEST` = exists.
+- No code, map, model or Figma change. No UI built. Not committed, not pushed.
 
 Waiting on the owner: more UI references; video of motion; confirm the reference source; review the direction documents; decisions D-012 (mesh source) and D-013 (paid luck/ads/trading); approval to commit.
 
